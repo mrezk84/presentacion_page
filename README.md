@@ -13,12 +13,18 @@ El sistema de diseño (**"Dispatch"**) usa una paleta semántica de tokens — p
 - Imágenes optimizadas
 - Palabras clave técnicas para mejor posicionamiento
 
+### Idiomas
+- Español en `/` e inglés en `/en/`: dos páginas estáticas con `hreflang`, sitemap con ambas y selector ES/EN en el header.
+- El texto fuente es español y es la clave del diccionario inglés (`src/i18n/en.ts`). Para cambiar un texto, se cambia en el componente y se actualiza su clave en `en.ts`; `npm run build` falla y lista cualquier traducción que falte (`scripts/check-i18n.mjs`).
+- El CV en PDF es solo en español: la página en inglés lo dice junto a cada enlace de descarga.
+
 ### Secciones
+- Cinta de tecnologías bajo el hero, con botón de pausa y sin movimiento si el sistema pide menos animación
 - Hero con foto, ficha de filtro (rol, nivel, disponibilidad, modalidad, zona horaria, inglés) y CTA único
-- 01 Números, 02 Proyectos con diagramas de arquitectura (Ministerio del Interior, 911, SEMM, SIEV)
-- 03 Trayectoria, 04 Capacidades y stack, 05 Credenciales (formación, certificaciones, idiomas)
-- 06 Contacto: formulario Formspree con dos tipos de consulta (puesto o proyecto web)
-- 07 Servicios, al final a propósito: tres paquetes, mantenimiento, proceso y condiciones (ver más abajo)
+- 01 Números, 02 Trayectoria, 03 Proyectos con diagramas de arquitectura (Ministerio del Interior, 911, SEMM, SIEV)
+- 04 Capacidades y stack, 05 Credenciales (formación, certificaciones, idiomas)
+- 06 Contacto: formulario Formspree para consultas por un puesto
+- Los servicios web (landings, tiendas, sistemas a medida) viven en otro sitio, https://marcosdev.mrezk84.workers.dev/, enlazado desde el pie y Contacto
 - Enlaces a LinkedIn, GitHub y descarga del CV
 
 ### Diseño y UX
@@ -72,31 +78,6 @@ La única variable que afecta el comportamiento es `VITE_FORMSPREE_ENDPOINT`:
 debe ser el **ID del formulario** de Formspree (o la URL completa), no una
 dirección de correo. Si no está definida, el formulario cae a un enlace
 `mailto:` en lugar de fallar en silencio.
-
-`SERVICES_ALLOW_PLACEHOLDERS=1` solo sirve para desarrollo: deja compilar la
-sección Servicios con datos incompletos (ver la sección siguiente). No se
-define en Vercel ni en GitHub Pages.
-
-## Sección Servicios
-
-La oferta (paquetes, mantenimiento, proceso y condiciones) vive en un único
-archivo, `src/data/services.ts`, que alimenta la sección `ServicesSection.astro`
-y el selector "Qué necesitás" del formulario. Ningún precio, plazo ni
-condición se inventa: lo que falta definir queda como `null` o como texto entre
-`[CORCHETES]`.
-
-Mientras exista algún dato pendiente, `npm run build` **falla a propósito** y
-lista qué falta (`pendingServiceInputs()`), para que la oferta nunca se
-publique con huecos. Para revisar el diseño en local con los placeholders
-visibles:
-
-```bash
-SERVICES_ALLOW_PLACEHOLDERS=1 npm run build && npm run preview
-```
-
-Para publicar la sección hay que completar esos datos en `services.ts`; la
-lista de pendientes y las decisiones ya tomadas están en `PRODUCT.md`
-(apartado "Servicios").
 
 ## Formulario de contacto
 

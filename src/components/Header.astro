@@ -1,16 +1,24 @@
 ---
 import Icon from "./Icon.astro";
+import { useT, homePath, otherLang, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
 
 const isVercel = import.meta.env.VERCEL === "1";
 const basePath = isVercel || import.meta.env.DEV ? "" : "/presentacion_page";
 
+// Cambiar de idioma lleva a la misma página en el otro idioma.
+const target = otherLang(lang);
+const switchHref = homePath(target, basePath);
+const switchLabel = target === "en" ? "Switch to English" : "Cambiar a español";
+
 const links = [
     // `num` mirrors each section's eyebrow, so the mobile menu and the page agree.
-    { name: "Proyectos", href: "#proyectos", num: "02" },
-    { name: "Trayectoria", href: "#experiencia", num: "03" },
+    { name: "Trayectoria", href: "#experiencia", num: "02" },
+    { name: "Proyectos", href: "#proyectos", num: "03" },
     { name: "Capacidades", href: "#capacidades", num: "04" },
     { name: "Credenciales", href: "#credenciales", num: "05" },
-    { name: "Servicios", href: "#servicios", num: "07" },
 ];
 ---
 
@@ -18,11 +26,11 @@ const links = [
     id="header"
     class="fixed top-0 inset-x-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 no-print"
 >
-    <nav class="max-w-6xl mx-auto px-6" aria-label="Navegación principal">
+    <nav class="max-w-6xl mx-auto px-6" aria-label={t("Navegación principal")}>
         <div class="flex items-center justify-between h-16 sm:h-[4.5rem]">
 
             <!-- Wordmark: monogram in a hairline box, like a stamped file header -->
-            <a href="#inicio" class="group flex items-center gap-3 p-1 -m-1" aria-label="Ir al inicio">
+            <a href="#inicio" class="group flex items-center gap-3 p-1 -m-1" aria-label={t("Ir al inicio")}>
                 <span class="w-9 h-9 flex items-center justify-center border border-line-strong text-pine font-mono text-xs font-semibold tracking-widest transition-colors group-hover:bg-pine group-hover:text-on-pine group-hover:border-pine">
                     MR
                 </span>
@@ -39,7 +47,7 @@ const links = [
                         href={link.href}
                         class="px-3 py-2 text-sm font-medium whitespace-nowrap text-ink-soft hover:text-pine transition-colors"
                     >
-                        {link.name}
+                        {t(link.name)}
                     </a>
                 ))}
 
@@ -48,27 +56,47 @@ const links = [
                 <button
                     id="theme-toggle"
                     class="w-9 h-9 flex items-center justify-center text-ink-soft hover:text-pine transition-colors"
-                    aria-label="Cambiar entre modo claro y oscuro"
+                    aria-label={t("Cambiar entre modo claro y oscuro")}
                 >
                     <Icon name="sun" class="theme-icon-sun w-[18px] h-[18px]" strokeWidth={1.8} />
                     <Icon name="moon" class="theme-icon-moon w-[18px] h-[18px]" strokeWidth={1.8} />
                 </button>
 
-                <a href={`${basePath}/Marcos_Rezk_CV.pdf`} download class="btn btn-outline ml-2 !py-2.5 !px-3 xl:!px-4 !text-sm" aria-label="Descargar CV en PDF">
+                <a
+                    href={switchHref}
+                    hreflang={target}
+                    lang={target}
+                    aria-label={switchLabel}
+                    class="h-9 px-2 flex items-center justify-center font-mono text-xs font-semibold tracking-widest text-ink-soft hover:text-pine transition-colors"
+                >
+                    {target.toUpperCase()}
+                </a>
+
+                <a href={`${basePath}/Marcos_Rezk_CV.pdf`} download class="btn btn-outline ml-2 !py-2.5 !px-3 xl:!px-4 !text-sm" aria-label={t("Descargar CV en PDF")}>
                     <Icon name="download" class="w-4 h-4" strokeWidth={2} />
                     <span class="hidden xl:inline">CV</span>
                 </a>
                 <a href="#contacto" class="btn btn-signal ml-2 !py-2.5 !px-5 !text-sm whitespace-nowrap">
-                    Hablemos del puesto
+                    {t("Hablemos del puesto")}
                 </a>
             </div>
 
             <!-- Mobile controls -->
             <div class="flex lg:hidden items-center gap-1">
+                <a
+                    href={switchHref}
+                    hreflang={target}
+                    lang={target}
+                    aria-label={switchLabel}
+                    class="w-11 h-11 flex items-center justify-center font-mono text-xs font-semibold tracking-widest text-ink-soft hover:text-pine transition-colors"
+                >
+                    {target.toUpperCase()}
+                </a>
+
                 <button
                     id="theme-toggle-mobile"
                     class="w-11 h-11 flex items-center justify-center text-ink-soft"
-                    aria-label="Cambiar entre modo claro y oscuro"
+                    aria-label={t("Cambiar entre modo claro y oscuro")}
                 >
                     <Icon name="sun" class="theme-icon-sun w-5 h-5" strokeWidth={1.8} />
                     <Icon name="moon" class="theme-icon-moon w-5 h-5" strokeWidth={1.8} />
@@ -77,7 +105,9 @@ const links = [
                 <button
                     id="menu-toggle"
                     class="w-11 h-11 flex items-center justify-center text-ink"
-                    aria-label="Abrir menú"
+                    aria-label={t("Abrir menú")}
+                    data-label-open={t("Abrir menú")}
+                    data-label-close={t("Cerrar menú")}
                     aria-expanded="false"
                     aria-controls="mobile-menu"
                 >
@@ -96,7 +126,7 @@ const links = [
         inert
     >
         <div class="px-6 py-8">
-            <p class="label mb-5">Navegación</p>
+            <p class="label mb-5">{t("Navegación")}</p>
 
             <nav class="flex flex-col border-t border-line mb-8">
                 {links.map((link) => (
@@ -105,17 +135,17 @@ const links = [
                         class="mobile-link flex items-baseline gap-4 py-4 border-b border-line text-xl font-display font-bold text-ink"
                     >
                         <span class="label w-6">{link.num}</span>
-                        {link.name}
+                        {t(link.name)}
                     </a>
                 ))}
             </nav>
 
             <a href="#contacto" class="mobile-link btn btn-signal w-full mb-3">
-                Hablemos del puesto
+                {t("Hablemos del puesto")}
             </a>
             <a href={`${basePath}/Marcos_Rezk_CV.pdf`} download class="mobile-link btn btn-outline w-full mb-4">
                 <Icon name="download" class="w-[18px] h-[18px]" strokeWidth={2} />
-                Descargar CV (PDF)
+                {t("Descargar CV (PDF)")}
             </a>
 
             <div class="flex items-center gap-2">
@@ -123,7 +153,7 @@ const links = [
                     href="https://www.linkedin.com/in/marcos-rezk"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="LinkedIn de Marcos Rezk"
+                    aria-label={t("LinkedIn de Marcos Rezk")}
                     class="flex-1 h-12 flex items-center justify-center border border-line text-ink-soft"
                 >
                     <Icon name="linkedin" class="w-5 h-5" />
@@ -132,7 +162,7 @@ const links = [
                     href="https://github.com/mrezk84"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="GitHub de Marcos Rezk"
+                    aria-label={t("GitHub de Marcos Rezk")}
                     class="flex-1 h-12 flex items-center justify-center border border-line text-ink-soft"
                 >
                     <Icon name="github" class="w-5 h-5" />
@@ -141,7 +171,7 @@ const links = [
                     href="https://wa.me/59899845879"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="WhatsApp de Marcos Rezk"
+                    aria-label={t("WhatsApp de Marcos Rezk")}
                     class="flex-1 h-12 flex items-center justify-center border border-line text-ink-soft"
                 >
                     <Icon name="whatsapp" class="w-5 h-5" />
@@ -178,7 +208,7 @@ const links = [
         menuIconOpen?.classList.toggle("hidden", open);
         menuIconClose?.classList.toggle("hidden", !open);
         menuToggle?.setAttribute("aria-expanded", String(open));
-        menuToggle?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+        menuToggle?.setAttribute("aria-label", (open ? menuToggle.dataset.labelClose : menuToggle.dataset.labelOpen) ?? "");
         document.body.style.overflow = open ? "hidden" : "";
     }
 

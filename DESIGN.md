@@ -231,7 +231,7 @@ Esquinas rectas sin excepción en botones, tarjetas, campos, tags, celdas, modal
 ### Buttons
 Táctiles y directos: bloques rectos que suben al cursor.
 - **Shape:** esquinas rectas (0px), padding 0.9375rem × 1.75rem, Plex Sans 600 a 0.9375rem, ícono con 0.625rem de gap.
-- **Señal (primario):** bermellón con texto claro y sombra `md`. En hover pasa a bermellón vivo, sube 2px y toma la sombra `lg`. Es la única acción principal por vista: contacto o envío, siempre hacia el puesto. La oferta de servicios no lo usa: su acción va en Outline, para que el bermellón siga siendo una sola voz.
+- **Señal (primario):** bermellón con texto claro y sombra `md`. En hover pasa a bermellón vivo, sube 2px y toma la sombra `lg`. Es la única acción principal por vista: contacto o envío, siempre hacia el puesto.
 - **Outline (secundario):** transparente con borde `line-strong` y texto tinta. En hover, borde y texto pasan a pino y sube 2px. Se usa para descargar el CV y otras acciones de apoyo.
 - **Pino:** relleno pino para acciones estructurales que no son la conversión principal.
 - **Fantasma (terciario):** sin relleno ni borde, texto `ink-soft` que pasa a tinta en hover. Es la salida ("Cerrar") cuando arriba hay una acción más fuerte, como en el modal de error.
@@ -251,21 +251,19 @@ Táctiles y directos: bloques rectos que suben al cursor.
 ### Bento cell
 Es la celda de métrica o capacidad dentro de la grilla con filete: papel que pasa a superficie en hover, la cifra en display pino, el rótulo en Plex Sans y la nota en label. El glifo fantasma en la esquina inferior derecha crece y rota −4° en hover.
 
-### Servicios (paquete, proceso y condiciones)
-La sección 07 va después de Contacto, a propósito: quien busca el puesto llega al formulario sin atravesar precios, y `?consulta=proyecto` aterriza directo en ella. Reutiliza la grilla con filete y no introduce color nuevo: todo en papel, tinta y pino, sin bermellón.
-- **Tarjeta de paquete:** celda de la grilla de 3 columnas, con rótulo "Paquete 0N", ícono de 44 px con borde, título, a quién sirve y hasta 4 viñetas con check pino. Al pie, bajo un filete, el precio en display ("Desde" + monto), sin plazo (se fija en la propuesta), y una línea de prueba en `ink-faint` que enlaza a lo que ya es real en el sitio. No se marca ningún paquete como "más elegido".
-- **Fila de mantenimiento:** a todo el ancho bajo los paquetes, en papel hundido, con el mismo ícono, el texto y la misma pila de precio que las tarjetas ("Desde" + monto en display + "por hora" en label, y el abono en label debajo). Sin línea de prueba: lo que probaría ya está dicho arriba.
-- **Tira de proceso:** `ol` de 5 pasos en una grilla con filete; número en label pino, título en display y una línea de texto. En móvil cada paso es una fila con el número al costado, no una celda apilada.
-- **Pozo de condiciones:** papel hundido con el rótulo pino "Lo que conviene saber".
-- **Selector del formulario:** las opciones de "Qué necesitás" llevan el precio de arranque ("Landing de producto · desde USD 450") para que nadie elija a ciegas; el `value` sigue siendo el nombre.
-- **Acción:** "Contame tu proyecto" va en Outline y preselecciona el tipo "Un proyecto web" del formulario (`data-inquiry`).
-- **Datos pendientes:** si algo vuelve a quedar sin definir en `src/data/services.ts` (`null` o [corchetes]), se ve así en desarrollo y hace fallar el build de producción.
+### Hero
+Titular en dos líneas: "Full Stack .NET + React" y, en pino, la prueba ("Sistemas del 911 y la Fiscalía, en producción."). Debajo del párrafo, tres cifras de prueba (8→5 s, −70 %, 17 años) en display pino con rótulo label. Los datos de filtro (Nivel, Ubicación, Modalidad, Respuesta, Inglés) viven dentro de la tarjeta de perfil, no bajo los botones, para que las dos columnas cierren a una altura parecida. "En números" no repite las cifras del hero.
+
+### Cinta de tecnologías
+Franja bajo el hero, con filete arriba y abajo sobre superficie. Rótulo "Stack" en label pino a la izquierda, tags pino con el stack que ya figura en Capacidades (Go va aparte, marcado "en aprendizaje"), y un botón "Pausar" de 44 px a la derecha. Se desplaza sola, se frena con el cursor encima o con el botón, y con `prefers-reduced-motion` queda como lista fija que ajusta línea, sin copia duplicada. Los bordes se desvanecen con máscara.
+
+### Selector de idioma
+`ES` / `EN` en label mono dentro del header (también en móvil), sin bandera. Es un enlace a la misma página en el otro idioma, con `hreflang` y `aria-label` en el idioma de destino.
 
 ### Inputs / Fields
 - **Style:** fondo papel hundido, borde 1px `line`, esquinas rectas, padding 0.8125rem × 1rem, Plex Sans a 0.9375rem. El placeholder va en tinta tenue.
 - **Focus:** el fondo pasa a superficie, el borde a pino y aparece un halo de 3px de lavado de pino.
 - **Valid / Invalid:** el válido lleva borde pino. El inválido lleva borde bermellón con halo de lavado de señal y un mensaje bermellón de 0.75rem debajo.
-- **Selector de consulta (`.choice`):** dos radios en una grilla con filete, de 44 px de alto mínimo, sobre papel. El elegido pasa a lavado de pino con texto pino y un filete interior de 1px en pino; el foco usa el outline de foco. El input nativo queda en el orden de tabulación (`.sr-only`). Define el tipo de consulta (puesto o proyecto web): cambia placeholders, texto de WhatsApp, asunto del correo y mensaje de éxito.
 - **Contador:** aparece recién a 500 caracteres del límite, en `ink-faint` a 0.75rem; nunca acompaña a un mensaje normal.
 
 ### Navigation

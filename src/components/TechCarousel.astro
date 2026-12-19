@@ -1,0 +1,115 @@
+---
+import { useT, type Lang } from "../i18n";
+
+/**
+ * Cinta de tecnologías bajo el hero. Muestra el stack de un vistazo y deja el
+ * detalle (qué se hizo con cada una) a las secciones de abajo.
+ *
+ * Accesible por diseño: la cinta se mueve sola, así que hay un botón para
+ * pausarla (WCAG 2.2.2), se frena al pasar el cursor, y con
+ * `prefers-reduced-motion` no se mueve: queda como lista fija que ajusta línea.
+ * La segunda copia que cierra el bucle va con aria-hidden.
+ */
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+
+// Solo lo que ya figura en la página: el stack de Capacidades y la sección
+// "Sumando ahora". Go es lo único que sigue en aprendizaje, y lo dice.
+const technologies = [
+	"C# .NET", "ASP.NET Core", "SQL Server", "T-SQL", "React", "TypeScript", "Next.js", "Angular",
+	"JavaScript", "Java", "Spring Boot", "Dapper", "WCF", "REST", "SOAP", "WebSocket", "PostgreSQL",
+	"MongoDB", "Node.js", "Material UI", "Docker", "Azure", "GitHub Actions", "Git", "Scrum", "OWASP",
+	"ArcGIS", "LDAP", "Asterisk"
+];
+const learning = "Go";
+---
+
+<section
+	aria-label={t("Tecnologías con las que trabajo")}
+	class="carousel border-y border-line bg-surface"
+	data-pause-label={t("Pausar")}
+	data-play-label={t("Reanudar")}
+>
+	<div class="max-w-6xl mx-auto px-6 flex items-center gap-5 py-3">
+		<p class="label label-pine shrink-0">{t("Stack")}</p>
+
+		<div class="carousel__viewport min-w-0 flex-1">
+			<div class="carousel__rail">
+				<ul class="carousel__list">
+					{technologies.map((tech) => <li class="label tag-pine px-2.5 py-1.5">{tech}</li>)}
+					<li class="label px-2.5 py-1.5 border border-line">{learning} · {t("en aprendizaje")}</li>
+				</ul>
+				<ul class="carousel__list carousel__list--copy" aria-hidden="true">
+					{technologies.map((tech) => <li class="label tag-pine px-2.5 py-1.5">{tech}</li>)}
+					<li class="label px-2.5 py-1.5 border border-line">{learning} · {t("en aprendizaje")}</li>
+				</ul>
+			</div>
+		</div>
+
+		<button type="button" class="carousel__toggle label shrink-0 min-h-11 px-3 border border-line hover:border-pine hover:text-pine transition-colors" aria-pressed="false">
+			{t("Pausar")}
+		</button>
+	</div>
+</section>
+
+<style>
+	.carousel__viewport {
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+		mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+	}
+	.carousel__rail {
+		display: flex;
+		width: max-content;
+		animation: carousel-scroll 70s linear infinite;
+	}
+	.carousel__list {
+		display: flex;
+		flex-shrink: 0;
+		gap: 0.5rem;
+		padding-right: 0.5rem;
+	}
+	.carousel__list li {
+		white-space: nowrap;
+	}
+	/* Pausa: con el cursor encima, con foco dentro o con el botón. */
+	.carousel__viewport:hover .carousel__rail,
+	.carousel.is-paused .carousel__rail {
+		animation-play-state: paused;
+	}
+	@keyframes carousel-scroll {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	/* Sin movimiento: lista fija que ajusta línea, sin copia ni botón. */
+	@media (prefers-reduced-motion: reduce) {
+		.carousel__viewport {
+			-webkit-mask-image: none;
+			mask-image: none;
+		}
+		.carousel__rail {
+			animation: none;
+			width: auto;
+		}
+		.carousel__list {
+			flex-wrap: wrap;
+			row-gap: 0.5rem;
+		}
+		.carousel__list--copy,
+		.carousel__toggle {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	for (const carousel of document.querySelectorAll<HTMLElement>(".carousel")) {
+		const button = carousel.querySelector<HTMLButtonElement>(".carousel__toggle");
+		button?.addEventListener("click", () => {
+			const paused = carousel.classList.toggle("is-paused");
+			button.setAttribute("aria-pressed", String(paused));
+			button.textContent = (paused ? carousel.dataset.playLabel : carousel.dataset.pauseLabel) ?? "";
+		});
+	}
+</script>

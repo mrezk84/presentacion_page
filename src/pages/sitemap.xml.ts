@@ -3,13 +3,13 @@ import type { APIRoute } from 'astro';
 export const prerender = true;
 
 export const GET: APIRoute = () => {
+	const es = 'https://mrezk84.github.io/presentacion_page/';
+	const en = 'https://mrezk84.github.io/presentacion_page/en/';
+	const lastmod = new Date().toISOString();
+	// Cada idioma es una URL propia y las dos se declaran alternativas entre sí.
 	const pages = [
-		{
-			url: 'https://mrezk84.github.io/presentacion_page/',
-			lastmod: new Date().toISOString(),
-			changefreq: 'weekly',
-			priority: 1.0,
-		},
+		{ url: es, lastmod, changefreq: 'weekly', priority: 1.0 },
+		{ url: en, lastmod, changefreq: 'weekly', priority: 0.9 },
 	];
 
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -23,7 +23,8 @@ export const GET: APIRoute = () => {
 		<lastmod>${page.lastmod}</lastmod>
 		<changefreq>${page.changefreq}</changefreq>
 		<priority>${page.priority}</priority>
-		<xhtml:link rel="alternate" hreflang="es" href="${page.url}" />
+		<xhtml:link rel="alternate" hreflang="es" href="${es}" />
+		<xhtml:link rel="alternate" hreflang="en" href="${en}" />
 	</url>`
 		)
 		.join('')}
