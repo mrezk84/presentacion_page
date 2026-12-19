@@ -10,17 +10,16 @@ web
 
 Primary: reclutadores, equipos de RR.HH. y hiring managers que evalúan a Marcos Rezk para un puesto en relación de dependencia, tanto en Uruguay como en remoto para empresas de LATAM y EE.UU. Llegan desde LinkedIn, una postulación o el CV, con poco tiempo, y filtran rápido: rol y stack, experiencia real, disponibilidad, modalidad, zona horaria e inglés. Después deciden si contactan o descargan el CV.
 
-Secundario: personas y pequeños negocios que tienen un producto o un servicio y necesitan una web para venderlo: una landing, una tienda con cobros, un sistema a medida o el mantenimiento de un sitio que ya existe. Llegan por un link directo (`?consulta=proyecto`), por LinkedIn o por recomendación; no son el público del hero. Quieren saber qué se ofrece, cuánto cuesta como mínimo y cómo se trabaja, y después escriben.
+Secundario: personas y pequeños negocios que buscan una web o una app. No se atienden en esta página: la oferta de servicios, con sus precios y condiciones, vive en otro sitio (https://marcosdev.mrezk84.workers.dev/), que este enlaza desde el pie y Contacto.
 
 Terciario: perfiles técnicos (tech leads) que, en una segunda instancia, revisan los casos de proyecto y los diagramas de arquitectura. El perfil de GitHub queda enlazado en el header y el pie, pero la página no lista repositorios: los públicos son ejercicios de curso y restaban frente a los casos reales.
 
-La captación de clientes es un objetivo secundario y acotado: no compite con el puesto. La oferta de servicios no cambia el hero, el CTA principal ni el CV.
+Esta página no vende servicios: no publica precios, paquetes ni condiciones de cobro, y su formulario es solo para puestos.
 
 ## Product Purpose
 
 Portfolio de una sola página que presenta a Marcos Rezk como Full Stack Developer disponible de inmediato. El éxito es que un reclutador responda sus preguntas de filtro en los primeros segundos y pase a contactarlo (formulario, email, WhatsApp, LinkedIn) o a descargar el CV.
 
-Segunda medida de éxito, acotada: una persona con un producto entiende qué servicios se ofrecen y el precio de arranque de cada paquete, y escribe eligiendo "Un proyecto web" en el formulario.
 
 ## Positioning
 
@@ -29,7 +28,7 @@ Segunda medida de éxito, acotada: una persona con un producto entiende qué ser
 ## Operating Context
 
 - Se lee en el teléfono (desde LinkedIn) y en escritorio (durante la revisión de una postulación).
-- Acompaña al CV en PDF (`public/Marcos_Rezk_CV.pdf`, versión 2026), que se descarga desde el header, el menú móvil, el hero, el contacto y el pie. El sitio y el CV deben decir lo mismo: si cambia uno, se revisa el otro. El CV es solo para reclutadores y no incluye servicios, a propósito.
+- Acompaña al CV en PDF (`public/Marcos_Rezk_CV.pdf`, versión 2026), que se descarga desde el header, el menú móvil, el hero, el contacto y el pie. El sitio y el CV deben decir lo mismo: si cambia uno, se revisa el otro. El CV es solo para reclutadores y no incluye servicios, a propósito. Desde 2026-12-19 el PDF es `CV_MR.pdf` (1 página): incluye localidad y teléfono, que la página no muestra; fue decisión de Marcos publicarlo así.
 - Mercado: Uruguay y remoto (UTC−3, con horario compartido con LATAM y EE.UU.). El contenido está en español.
 
 ## Capabilities and Constraints
@@ -40,7 +39,7 @@ Segunda medida de éxito, acotada: una persona con un producto entiende qué ser
 - Los proyectos incluyen diagramas de arquitectura (`ProjectDiagram.astro`).
 - Modo oscuro, skip link, sitemap y JSON-LD.
 - Flujo de trabajo: los cambios entran por PR a `main`, y el workflow publica en GitHub Pages.
-- Voz: voseo rioplatense (confirmado).
+- Voz: voseo rioplatense (confirmado). Hay versión en inglés en `/en/` para empresas de EE.UU. y remoto; mismos hechos, sin agregar ninguno. El CV en PDF sigue siendo solo en español (el `CV_EN.pdf` del Escritorio publica la localidad y otro titular, así que no se usa hasta que Marcos lo apruebe).
 
 ## Evidence on Hand
 
@@ -63,31 +62,19 @@ Confirmado como real y defendible en entrevista:
 - Proyectos propios: Arcade Vault (Next.js + Supabase, en vivo en arcade-valut.vercel.app), API de pagos segura (ASP.NET Core 8) y asistente RAG sobre PDFs (prueba de concepto).
 - Foto de perfil: `src/assets/perfil.jpg`.
 
-Servicios (decidido y con precios cargados):
-- Qué se ofrece: landing o web para un producto; tienda y cobros online; sistema a medida (login, base de datos, panel de administración); mantenimiento y mejoras de un sitio existente.
-- Formato: 3 paquetes con precio "desde USD X" y una fila de mantenimiento. No se nombran clientes; la prueba son este sitio, Arcade Vault, la API de pagos y los 17 años en operación.
-- Definido por Marcos: los plazos se negocian con cada cliente; los avances son semanales, en un link de prueba; la entrega incluye 30 días de soporte y después pasa a mantenimiento; los precios van en dólares con IVA incluido.
-- Precios "desde" (USD, IVA incluido, cargados el 2026-11-12 en `src/data/services.ts`): landing 450; tienda y cobros 1.200; sistema a medida 2.000; mantenimiento 35 por hora o abono de 90 por mes con hasta 3 horas. Son pisos: cada propuesta cotiza por alcance real.
-- Alcances: landing de hasta 5 secciones; tienda de hasta 50 productos. La tienda dice "integración de pagos online" sin nombrar pasarela.
-- Condiciones: 50% al empezar y 50% al entregar; el código y los accesos quedan a nombre del cliente con el pago final.
-- Pendiente de Marcos (no bloquea el build): con qué pasarela y stack armaría una tienda; su disponibilidad para proyectos en paralelo a la búsqueda de puesto.
-- Fuera del código: cómo facturar en Uruguay (DGI, BPS, IVA y exportación de servicios), plantilla de propuesta y contrato, forma de cobro y posibles cláusulas de exclusividad.
+Servicios: decididos y publicados en https://marcosdev.mrezk84.workers.dev/ (precios, paquetes, condiciones de pago y formulario propio). Esta página solo los enlaza; si cambian allá, no hay nada que sincronizar acá.
 
 Ausencias que no se deben inventar:
 - No hay testimonios reales.
 - No hay clientes ni cifras más allá de los listados arriba.
-- No hay clientes de servicios web ni tiendas propias en producción.
-- No hay experiencia confirmada con una pasarela de pago concreta (Mercado Pago, Stripe, PayPal): se habla de "integración de pagos" sin nombrarlas.
-- Los precios de servicios son pisos fijados por Marcos, no cifras medidas; no hay plazos ni cifras de rendimiento (por ejemplo Lighthouse) para los servicios.
 
 ## Product Principles
 
 1. **Las preguntas de filtro, respondidas arriba.** Rol, stack, disponibilidad, modalidad, zona horaria y contacto se ven sin hacer scroll.
 2. **La trayectoria es el diferencial.** Los 17 años en operación y soporte se presentan como un activo, no como un preámbulo de "dev desde 2022".
 3. **Solo hechos medidos.** Cada cifra tiene que poder sostenerse en una entrevista. Se prefieren las medidas reales (segundos, personas) a los porcentajes redondos.
-4. **Primero, quien contrata.** El hero, el CTA principal, el header y el pie apuntan al puesto. Los servicios viven en su propia sección y en una opción del formulario, con CTA secundario; nunca desplazan al puesto.
+4. **Primero, quien contrata.** Todo en la página apunta al puesto. Quien busca una web o una app tiene un enlace discreto al otro sitio, nunca un bloque de oferta.
 5. **El CV y el contacto nunca están a más de un clic.**
-6. **Precios, alcances y plazos, solo los que fijó Marcos.** Ningún número de la oferta se inventa ni se estima: si falta, la sección no se publica.
 
 ## Accessibility & Inclusion
 

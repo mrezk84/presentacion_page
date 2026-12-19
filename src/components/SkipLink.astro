@@ -1,4 +1,8 @@
 ---
+import { useT, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
 // Keyboard users land here first; it stays visually hidden until focused.
 ---
 
@@ -6,7 +10,7 @@
 	href="#main-content"
 	class="skip-link btn btn-signal absolute top-4 left-4 z-[9999] no-print"
 >
-	Saltar al contenido principal
+	{t("Saltar al contenido principal")}
 </a>
 
 <style>

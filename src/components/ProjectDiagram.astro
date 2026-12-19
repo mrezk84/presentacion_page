@@ -10,19 +10,23 @@
  * que ya figuran públicamente en el CV. No exponen esquemas, endpoints,
  * hosts ni ninguna otra cosa que pertenezca al cliente.
  */
+import { useT, type Lang } from "../i18n";
+
 interface Props {
 	id: "denuncias" | "emergencias" | "semm";
 	label: string;
+	lang: Lang;
 }
 
-const { id, label } = Astro.props;
+const { id, label, lang } = Astro.props;
+const t = useT(lang);
 ---
 
 <figure class="diagram">
 	<!-- En teléfono el diagrama no se achica hasta ser ilegible: mantiene un
 	     ancho de lectura y se recorre de costado. tabindex para que también
 	     se pueda desplazar con el teclado. -->
-	<div class="diagram__scroll" tabindex="0" role="region" aria-label="Diagrama de arquitectura, desplazable de costado">
+	<div class="diagram__scroll" tabindex="0" role="region" aria-label={t("Diagrama de arquitectura, desplazable de costado")}>
 	<svg
 		viewBox="0 0 640 320"
 		role="img"
@@ -45,45 +49,45 @@ const { id, label } = Astro.props;
 				    150 con calles de 70. Los subtítulos se mantienen cortos para
 				    que no desborden la caja cuando el tipo crece en móvil. */}
 				<rect class="node" x="245" y="14" width="150" height="56" />
-				<text class="n-title" x="320" y="38">LDAP</text>
-				<text class="n-sub" x="320" y="55">directorio</text>
+				<text class="n-title" x="320" y="38">{t("LDAP")}</text>
+				<text class="n-sub" x="320" y="55">{t("directorio")}</text>
 
 				{/* Ruta principal */}
 				<rect class="node" x="25" y="122" width="150" height="56" />
-				<text class="n-title" x="100" y="146">React SPA</text>
-				<text class="n-sub" x="100" y="163">funcionario</text>
+				<text class="n-title" x="100" y="146">{t("React SPA")}</text>
+				<text class="n-sub" x="100" y="163">{t("funcionario")}</text>
 
 				<rect class="node" x="245" y="122" width="150" height="56" />
-				<text class="n-title" x="320" y="146">API C# .NET</text>
-				<text class="n-sub" x="320" y="163">reglas</text>
+				<text class="n-title" x="320" y="146">{t("API C# .NET")}</text>
+				<text class="n-sub" x="320" y="163">{t("reglas")}</text>
 
 				<rect class="node" x="465" y="122" width="150" height="56" />
-				<text class="n-title" x="540" y="146">SQL Server</text>
-				<text class="n-sub" x="540" y="163">denuncias</text>
+				<text class="n-title" x="540" y="146">{t("SQL Server")}</text>
+				<text class="n-sub" x="540" y="163">{t("denuncias")}</text>
 
 				{/* Servicios de apoyo */}
 				<rect class="node" x="135" y="248" width="150" height="56" />
-				<text class="n-title" x="210" y="272">ArcGIS</text>
-				<text class="n-sub" x="210" y="289">ubicación</text>
+				<text class="n-title" x="210" y="272">{t("ArcGIS")}</text>
+				<text class="n-sub" x="210" y="289">{t("ubicación")}</text>
 
 				<rect class="node" x="355" y="248" width="150" height="56" />
-				<text class="n-title" x="430" y="272">Reporte PDF</text>
-				<text class="n-sub" x="430" y="289">exportación</text>
+				<text class="n-title" x="430" y="272">{t("Reporte PDF")}</text>
+				<text class="n-sub" x="430" y="289">{t("exportación")}</text>
 
 				<line class="edge" x1="175" y1="150" x2="239" y2="150" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="207" y="141">REST</text>
+				<text class="e-label" x="207" y="141">{t("REST")}</text>
 
 				<line class="edge" x1="395" y1="150" x2="459" y2="150" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="427" y="141">consulta</text>
+				<text class="e-label" x="427" y="141">{t("consulta")}</text>
 
 				<line class="edge" x1="320" y1="122" x2="320" y2="76" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="334" y="103" text-anchor="start">valida sesión</text>
+				<text class="e-label" x="334" y="103" text-anchor="start">{t("valida sesión")}</text>
 
 				<polyline class="edge" points="320,178 320,214 210,214 210,242" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="255" y="206">geocodifica</text>
+				<text class="e-label" x="255" y="206">{t("geocodifica")}</text>
 
 				<polyline class="edge" points="320,178 320,214 430,214 430,242" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="388" y="206">exporta</text>
+				<text class="e-label" x="388" y="206">{t("exporta")}</text>
 			</g>
 		)}
 
@@ -92,97 +96,97 @@ const { id, label } = Astro.props;
 				{/* Grilla de 3 columnas: cajas de 170 con calles de 50, para que
 				    las etiquetas de las flechas cortas entren sin pisar las cajas. */}
 				<rect class="node" x="15" y="14" width="170" height="56" />
-				<text class="n-title" x="100" y="38">Llamada entrante</text>
-				<text class="n-sub" x="100" y="55">ciudadano</text>
+				<text class="n-title" x="100" y="38">{t("Llamada entrante")}</text>
+				<text class="n-sub" x="100" y="55">{t("ciudadano")}</text>
 
 				<rect class="node" x="235" y="14" width="170" height="56" />
-				<text class="n-title" x="320" y="38">Asterisk</text>
-				<text class="n-sub" x="320" y="55">telefonía IP</text>
+				<text class="n-title" x="320" y="38">{t("Asterisk")}</text>
+				<text class="n-sub" x="320" y="55">{t("telefonía IP")}</text>
 
 				<rect class="node" x="235" y="130" width="170" height="56" />
-				<text class="n-title" x="320" y="154">Servicios WCF</text>
-				<text class="n-sub" x="320" y="171">orquestación</text>
+				<text class="n-title" x="320" y="154">{t("Servicios WCF")}</text>
+				<text class="n-sub" x="320" y="171">{t("orquestación")}</text>
 
 				<rect class="node" x="455" y="130" width="170" height="56" />
-				<text class="n-title" x="540" y="154">ArcGIS</text>
-				<text class="n-sub" x="540" y="171">geolocalización</text>
+				<text class="n-title" x="540" y="154">{t("ArcGIS")}</text>
+				<text class="n-sub" x="540" y="171">{t("geolocalización")}</text>
 
 				{/* La persistencia faltaba en la primera versión de este diagrama:
 				    es justamente el tramo del que habla el caso técnico. */}
 				<rect class="node node--key" x="15" y="130" width="170" height="56" />
-				<text class="n-title" x="100" y="154">SQL Server</text>
-				<text class="n-sub" x="100" y="171">registro</text>
+				<text class="n-title" x="100" y="154">{t("SQL Server")}</text>
+				<text class="n-sub" x="100" y="171">{t("registro")}</text>
 
 				<rect class="node" x="15" y="246" width="170" height="56" />
-				<text class="n-title" x="100" y="270">Grabación</text>
-				<text class="n-sub" x="100" y="287">respaldo</text>
+				<text class="n-title" x="100" y="270">{t("Grabación")}</text>
+				<text class="n-sub" x="100" y="287">{t("respaldo")}</text>
 
 				<rect class="node" x="455" y="246" width="170" height="56" />
-				<text class="n-title" x="540" y="270">Operador XAML</text>
-				<text class="n-sub" x="540" y="287">ficha y despacho</text>
+				<text class="n-title" x="540" y="270">{t("Operador XAML")}</text>
+				<text class="n-sub" x="540" y="287">{t("ficha y despacho")}</text>
 
 				<line class="edge" x1="185" y1="42" x2="229" y2="42" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="207" y="33">SIP</text>
+				<text class="e-label" x="207" y="33">{t("SIP")}</text>
 
 				<line class="edge" x1="320" y1="70" x2="320" y2="124" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="334" y="101" text-anchor="start">evento</text>
+				<text class="e-label" x="334" y="101" text-anchor="start">{t("evento")}</text>
 
 				<line class="edge edge--key" x1="235" y1="158" x2="191" y2="158" marker-end={`url(#${id}-tip-key)`} />
-				<text class="e-label e-label--key" x="210" y="149">guarda</text>
-				<text class="e-label e-label--key" x="210" y="178">8→5 s</text>
+				<text class="e-label e-label--key" x="210" y="149">{t("guarda")}</text>
+				<text class="e-label e-label--key" x="210" y="178">{t("8→5 s")}</text>
 
 				<polyline class="edge" points="320,186 320,210 100,210 100,240" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="210" y="202">graba</text>
+				<text class="e-label" x="210" y="202">{t("graba")}</text>
 
 				<line class="edge" x1="405" y1="158" x2="449" y2="158" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="427" y="149">ubica</text>
+				<text class="e-label" x="427" y="149">{t("ubica")}</text>
 
 				<line class="edge" x1="540" y1="186" x2="540" y2="240" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="526" y="205" text-anchor="end">posición</text>
+				<text class="e-label" x="526" y="205" text-anchor="end">{t("posición")}</text>
 
 				<polyline class="edge" points="320,186 320,226 490,226 490,240" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="405" y="236">despacho en vivo</text>
+				<text class="e-label" x="405" y="236">{t("despacho en vivo")}</text>
 			</g>
 		)}
 
 		{id === "semm" && (
 			<g>
 				<rect class="node" x="15" y="14" width="170" height="56" />
-				<text class="n-title" x="100" y="38">Evento médico</text>
-				<text class="n-sub" x="100" y="55">alta desde base</text>
+				<text class="n-title" x="100" y="38">{t("Evento médico")}</text>
+				<text class="n-sub" x="100" y="55">{t("alta desde base")}</text>
 
 				<rect class="node" x="235" y="14" width="170" height="56" />
-				<text class="n-title" x="320" y="38">API C# .NET</text>
-				<text class="n-sub" x="320" y="55">validación</text>
+				<text class="n-title" x="320" y="38">{t("API C# .NET")}</text>
+				<text class="n-sub" x="320" y="55">{t("validación")}</text>
 
 				<rect class="node" x="455" y="14" width="170" height="56" />
-				<text class="n-title" x="540" y="38">SQL Server</text>
-				<text class="n-sub" x="540" y="55">histórico</text>
+				<text class="n-title" x="540" y="38">{t("SQL Server")}</text>
+				<text class="n-sub" x="540" y="55">{t("histórico")}</text>
 
 				<rect class="node node--key" x="235" y="196" width="170" height="56" />
-				<text class="n-title" x="320" y="220">Tablero React</text>
-				<text class="n-sub" x="320" y="237">coordinación</text>
+				<text class="n-title" x="320" y="220">{t("Tablero React")}</text>
+				<text class="n-sub" x="320" y="237">{t("coordinación")}</text>
 
 				<rect class="node" x="455" y="196" width="170" height="56" />
-				<text class="n-title" x="540" y="220">Chart.js</text>
-				<text class="n-sub" x="540" y="237">estadísticas</text>
+				<text class="n-title" x="540" y="220">{t("Chart.js")}</text>
+				<text class="n-sub" x="540" y="237">{t("estadísticas")}</text>
 
 				<line class="edge" x1="185" y1="42" x2="229" y2="42" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="207" y="33">alta</text>
+				<text class="e-label" x="207" y="33">{t("alta")}</text>
 
 				<line class="edge" x1="405" y1="42" x2="449" y2="42" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="430" y="33">guarda</text>
+				<text class="e-label" x="430" y="33">{t("guarda")}</text>
 
 				<polyline class="edge edge--key" points="540,70 540,133 320,133 320,190" marker-end={`url(#${id}-tip-key)`} />
-				<text class="e-label e-label--key" x="430" y="125">lectura en vivo</text>
+				<text class="e-label e-label--key" x="430" y="125">{t("lectura en vivo")}</text>
 
 				<line class="edge" x1="405" y1="224" x2="449" y2="224" marker-end={`url(#${id}-tip)`} />
-				<text class="e-label" x="427" y="215">KPIs</text>
+				<text class="e-label" x="427" y="215">{t("KPIs")}</text>
 			</g>
 		)}
 	</svg>
 	</div>
-	<p class="diagram__hint label" aria-hidden="true">Deslizá para ver todo →</p>
+	<p class="diagram__hint label" aria-hidden="true">{t("Deslizá para ver todo →")}</p>
 </figure>
 
 <style>

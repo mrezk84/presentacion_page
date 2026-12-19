@@ -1,6 +1,10 @@
 ---
 import Icon from "./Icon.astro";
 import ProjectDiagram from "./ProjectDiagram.astro";
+import { useT, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
 
 /**
  * Client systems first; a short "Proyectos propios" list closes the section.
@@ -84,20 +88,18 @@ const ownProjects = [
 ];
 ---
 
-<section id="proyectos" aria-labelledby="proyectos-titulo" class="py-20 sm:py-24 scroll-mt-20">
+<section id="proyectos" aria-labelledby="proyectos-titulo" class="py-20 sm:py-24 border-t border-line scroll-mt-20">
 	<div class="max-w-6xl mx-auto px-6">
 		<div class="eyebrow mb-10 reveal">
-			<span class="label label-pine">02 / Proyectos</span>
+			<span class="label label-pine">{t("03 / Proyectos")}</span>
 		</div>
 
 		<div class="grid lg:grid-cols-12 gap-10 lg:gap-16 mb-16">
 			<h2 id="proyectos-titulo" class="lg:col-span-7 display-xl text-[clamp(2rem,4.5vw,3.25rem)] reveal">
-				Tres sistemas que siguen funcionando hoy.
+				{t("Tres sistemas que siguen funcionando hoy.")}
 			</h2>
 			<p class="lg:col-span-5 text-ink-soft leading-relaxed self-end reveal" data-reveal-delay="100">
-				Son de clientes, así que no puedo mostrarte el código ni una demo.
-				Lo que sí puedo es contarte cómo están armados por dentro y por
-				qué los resolví así.
+				{t("Son de clientes, así que no puedo mostrarte el código ni una demo. Lo que sí puedo es contarte cómo están armados por dentro y por qué los resolví así.")}
 			</p>
 		</div>
 
@@ -106,7 +108,7 @@ const ownProjects = [
 				<article class="bg-paper reveal" data-reveal-delay={index * 80}>
 					<!-- Cabecera a modo de pestaña de expediente -->
 					<div class="flex items-center justify-between gap-4 px-6 sm:px-8 py-3 border-b border-line">
-						<span class="label truncate">{project.client}</span>
+						<span class="label truncate">{t(project.client)}</span>
 						<span class="label label-pine shrink-0">{project.year}</span>
 					</div>
 
@@ -118,25 +120,25 @@ const ownProjects = [
 							</span>
 
 							<h3 class="font-display text-2xl sm:text-3xl font-bold text-ink leading-tight text-balance mb-3">
-								{project.title}
+								{t(project.title)}
 							</h3>
 
 							<p class="text-sm text-ink-soft leading-relaxed mb-6">
-								{project.description}
+								{t(project.description)}
 							</p>
 
 							{project.caseStudy && (
 								/* Nota técnica en un pozo hundido: se separa del resumen sin
 								   abrir otra jerarquía de títulos ni gastar el bermellón. */
 								<div class="mb-6 p-4 bg-sunk">
-									<p class="label label-pine mb-2">Cómo se resolvió</p>
-									<p class="text-sm text-ink-soft leading-relaxed">{project.caseStudy}</p>
+									<p class="label label-pine mb-2">{t("Cómo se resolvió")}</p>
+									<p class="text-sm text-ink-soft leading-relaxed">{t(project.caseStudy)}</p>
 								</div>
 							)}
 
 							<div class="flex items-start gap-2.5 mb-6 pt-5 border-t border-line mt-auto">
 								<Icon name="check" class="w-4 h-4 mt-0.5 shrink-0 text-pine" strokeWidth={2.5} />
-								<p class="text-sm font-medium text-ink leading-snug">{project.outcome}</p>
+								<p class="text-sm font-medium text-ink leading-snug">{t(project.outcome)}</p>
 							</div>
 
 							<ul class="flex flex-wrap gap-1.5">
@@ -148,9 +150,9 @@ const ownProjects = [
 
 						<!-- Diagrama -->
 						<div class="lg:col-span-7 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-line bg-sunk/40">
-							<p class="label mb-5">Arquitectura</p>
-							<ProjectDiagram id={project.id} label={project.diagramLabel} />
-							<p class="text-xs text-ink-faint leading-relaxed mt-5">{project.caption}</p>
+							<p class="label mb-5">{t("Arquitectura")}</p>
+							<ProjectDiagram id={project.id} label={t(project.diagramLabel)} lang={lang} />
+							<p class="text-xs text-ink-faint leading-relaxed mt-5">{t(project.caption)}</p>
 						</div>
 					</div>
 				</article>
@@ -158,12 +160,12 @@ const ownProjects = [
 		</div>
 
 		<div class="mt-16">
-			<p class="label mb-5 reveal">Proyectos propios</p>
+			<p class="label mb-5 reveal">{t("Proyectos propios")}</p>
 			<ul class="grid md:grid-cols-3 gap-px bg-line border border-line">
 				{ownProjects.map((own, index) => (
 					<li class="bg-paper p-6 flex flex-col reveal" data-reveal-delay={index * 60}>
-						<h3 class="font-display text-lg font-bold text-ink leading-tight mb-2">{own.name}</h3>
-						<p class="text-sm text-ink-soft leading-relaxed mb-4">{own.body}</p>
+						<h3 class="font-display text-lg font-bold text-ink leading-tight mb-2">{t(own.name)}</h3>
+						<p class="text-sm text-ink-soft leading-relaxed mb-4">{t(own.body)}</p>
 						{own.link && (
 							<a href={own.link} target="_blank" rel="noopener noreferrer" class="link-draw tap-y label label-file -mt-1 mb-4 self-start inline-flex items-center gap-1.5">
 								{own.linkLabel}
@@ -172,14 +174,14 @@ const ownProjects = [
 						)}
 						{/* El stack va al pie: así los nombres quedan alineados aunque una
 						    lista de tecnologías ocupe dos líneas. */}
-						<p class="label label-pine mt-auto">{own.stack}</p>
+						<p class="label label-pine mt-auto">{t(own.stack)}</p>
 					</li>
 				))}
 			</ul>
 		</div>
 
 		<p class="mt-8 text-sm text-ink-faint reveal">
-			¿Necesitás detalle técnico o referencias? <a href="#contacto" class="link-draw font-medium">Pedímelo y te lo cuento</a>.
+			{t("¿Necesitás detalle técnico o referencias?")} <a href="#contacto" class="link-draw font-medium">{t("Pedímelo y te lo cuento")}</a>.
 		</p>
 	</div>
 </section>

@@ -19,17 +19,17 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import bricolageWoff2 from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
 import plexSansWoff2 from "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url";
 
-// La oferta de servicios sale de la misma fuente que la sección 06, así el
-// JSON-LD nunca contradice lo que se ve en pantalla.
-import { packages, maintenance } from "../data/services";
+import { useT, type Lang } from "../i18n";
 
 interface Props {
+	lang?: Lang;
 	title?: string;
 	description?: string;
 	image?: string;
 }
 
 const {
+	lang = "es",
 	title = "Marcos Rezk | Full Stack Developer",
 	description = "Full Stack Developer con experiencia en React, C# .NET, SQL Server y más. Egresado de ORT Uruguay. Especialista en desarrollo de aplicaciones web escalables.",
 	// Social card: 1200×630, the shape LinkedIn, WhatsApp and Slack crop to.
@@ -56,45 +56,17 @@ const imagePath = image.replace(/^\//, '');
 const fullImageURL = `${baseURLClean}/${imagePath}`;
 // The Person entity wants a portrait, not the landscape card.
 const portraitURL = `${baseURLClean}/perfil.jpg`;
-const fullCanonicalURL = `${baseURLClean}/`;
+const t = useT(lang);
+// Una URL por idioma; cada una declara a la otra como alternativa.
+const urlEs = `${baseURLClean}/`;
+const urlEn = `${baseURLClean}/en/`;
+const fullCanonicalURL = lang === "en" ? urlEn : urlEs;
+const ogAlt = t("Marcos Rezk, Full Stack .NET + React, 17 años en tecnología. Disponible para incorporarse.");
 
-// Un Offer por paquete. El precio es un piso ("desde"), por eso va como
-// minPrice y no como price; si todavía no está definido, el Offer sale sin
-// priceSpecification en vez de inventar una cifra. Mantenimiento lleva el
-// precio por hora con unitText.
-const serviceOffer = (name: string, description: string, url: string, priceFromUSD: number | null, unit?: string) => ({
-	"@type": "Offer",
-	"url": url,
-	"availability": "https://schema.org/InStock",
-	"itemOffered": {
-		"@type": "Service",
-		"name": name,
-		"description": description,
-		"serviceType": "Desarrollo web",
-		"areaServed": "UY",
-		"provider": { "@type": "Person", "name": "Marcos Rezk" }
-	},
-	...(priceFromUSD === null
-		? {}
-		: {
-			"priceSpecification": {
-				"@type": "PriceSpecification",
-				"priceCurrency": "USD",
-				"minPrice": priceFromUSD,
-				"valueAddedTaxIncluded": true,
-				...(unit ? { "unitText": unit } : {})
-			}
-		})
-});
-
-const makesOffer = [
-	...packages.map((pkg) => serviceOffer(pkg.name, pkg.forWhom, `${fullCanonicalURL}#servicios`, pkg.priceFromUSD)),
-	serviceOffer(maintenance.name, maintenance.body, `${fullCanonicalURL}#servicios`, maintenance.hourlyUSD, "hora")
-];
 ---
 
 <!doctype html>
-<html lang="es" class="scroll-smooth no-js">
+<html lang={lang} class="scroll-smooth no-js">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -109,6 +81,9 @@ const makesOffer = [
 		<meta name="description" content={description} />
 		<meta name="author" content="Marcos Rezk" />
 		<link rel="canonical" href={fullCanonicalURL} />
+		<link rel="alternate" hreflang="es" href={urlEs} />
+		<link rel="alternate" hreflang="en" href={urlEn} />
+		<link rel="alternate" hreflang="x-default" href={urlEs} />
 
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content="profile" />
@@ -118,8 +93,9 @@ const makesOffer = [
 		<meta property="og:image" content={fullImageURL} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Marcos Rezk, Full Stack .NET + React, 17 años en tecnología. Disponible para incorporarse." />
-		<meta property="og:locale" content="es_UY" />
+		<meta property="og:image:alt" content={ogAlt} />
+		<meta property="og:locale" content={lang === "en" ? "en_US" : "es_UY"} />
+		<meta property="og:locale:alternate" content={lang === "en" ? "es_UY" : "en_US"} />
 		<meta property="og:site_name" content="Marcos Rezk" />
 
 		<!-- Twitter -->
@@ -128,11 +104,11 @@ const makesOffer = [
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={fullImageURL} />
-		<meta name="twitter:image:alt" content="Marcos Rezk, Full Stack .NET + React, 17 años en tecnología. Disponible para incorporarse." />
+		<meta name="twitter:image:alt" content={ogAlt} />
 		<meta name="twitter:creator" content="@mrezk84" />
 
 		<!-- Additional SEO -->
-		<meta name="keywords" content="Marcos Rezk, Full Stack Developer, React Developer, C# Developer, .NET, SQL Server, ORT Uruguay, Web Developer, Software Developer, Uruguay, TypeScript, Next.js, ASP.NET Core, Java, Spring Boot, Angular, Go, Backend, Frontend, contratar desarrollador, desarrollo web Uruguay, landing page, tienda online, sistema a medida, mantenimiento web" />
+		<meta name="keywords" content="Marcos Rezk, Full Stack Developer, React Developer, C# Developer, .NET, SQL Server, ORT Uruguay, Web Developer, Software Developer, Uruguay, TypeScript, Next.js, ASP.NET Core, Java, Spring Boot, Angular, Go, Backend, Frontend, contratar desarrollador, desarrollador full stack Uruguay" />
 		<meta name="robots" content="index, follow" />
 		<meta name="googlebot" content="index, follow" />
 		<!-- Matches --c-paper in each scheme so the browser chrome blends in. -->
@@ -156,16 +132,17 @@ const makesOffer = [
 			},
 			"sameAs": [
 				"https://www.linkedin.com/in/marcos-rezk",
-				"https://github.com/mrezk84"
+				"https://github.com/mrezk84",
+					"https://marcosdev.mrezk84.workers.dev/"
 			],
 			"alumniOf": {
 				"@type": "CollegeOrUniversity",
 				"name": "Universidad ORT Uruguay"
 			},
 			"knowsLanguage": ["es", "en"],
-			"knowsAbout": ["React", "TypeScript", "Next.js", "C#", ".NET", "ASP.NET Core", "SQL Server", "T-SQL", "Dapper", "WCF", "JavaScript", "Node.js", "Java", "Spring Boot", "Angular", "Go", "Full Stack Development", "Desarrollo web", "Landing pages", "Tiendas online", "Integración de pagos", "Astro"],
-			"description": "Desarrollador Full Stack con más de 4 años construyendo aplicaciones web de punta a punta con React, TypeScript, C# .NET y SQL Server en entornos de alta disponibilidad. También desarrolla landings, tiendas online y sistemas a medida para personas y negocios.",
-			"makesOffer": makesOffer
+			"inLanguage": lang,
+			"knowsAbout": ["React", "TypeScript", "Next.js", "C#", ".NET", "ASP.NET Core", "SQL Server", "T-SQL", "Dapper", "WCF", "JavaScript", "Node.js", "Java", "Spring Boot", "Angular", "Go", "Full Stack Development", "Desarrollo web"],
+			"description": t("Desarrollador Full Stack con más de 4 años construyendo aplicaciones web de punta a punta con React, TypeScript, C# .NET y SQL Server en entornos de alta disponibilidad. Disponible para incorporarse de inmediato."),
 		})}>
 		</script>
 

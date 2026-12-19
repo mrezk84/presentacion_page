@@ -1,0 +1,1027 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "./Header.astro";
+import SkipLink from "./SkipLink.astro";
+import ScrollToTop from "./ScrollToTop.astro";
+import TechCarousel from "./TechCarousel.astro";
+import ProjectsSection from "./ProjectsSection.astro";
+import CredentialsSection from "./CredentialsSection.astro";
+import Icon from "./Icon.astro";
+import { useT, rich, homePath, type Lang } from "../i18n";
+import { Picture } from "astro:assets";
+import perfil from "../assets/perfil.jpg";
+import "../styles/global.css";
+
+const isVercel = import.meta.env.VERCEL === '1';
+const isDevelopment = import.meta.env.DEV;
+const basePath = isVercel || isDevelopment ? '' : '/presentacion_page';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+// Español es el texto fuente; en inglés `t` busca la traducción en i18n/en.ts.
+const t = useT(lang);
+const home = homePath(lang, basePath);
+const waJobText = encodeURIComponent(t("Hola Marcos, te escribo por una oportunidad laboral."));
+// Mensajes que muestra el script del formulario, ya traducidos.
+const ui = {
+  count: t("{n} de {max} caracteres"),
+  waJob: t("Hola Marcos, te escribo por una oportunidad laboral."),
+  intro: t("Te escribo por un puesto."),
+  success: t("Gracias por escribir. Recibí tu mensaje y te respondo en menos de 24 horas hábiles."),
+  sent: t("Enviado"),
+  error: t("Error"),
+  sentTitle: t("Mensaje enviado"),
+  failTitle: t("No se pudo enviar"),
+  failBody: t("No es tu culpa: el envío falló de mi lado. Tu mensaje sigue en el formulario, y podés mandármelo directo desde acá."),
+  helloNamed: t("Hola Marcos, soy {who}."),
+  hello: t("Hola Marcos."),
+  copy: t("Copiar"),
+  copied: t("Copiado. Pegalo en tu correo"),
+  rate: t("Ya me mandaste varios mensajes en el último minuto. Si querés agregar algo, mandámelo directo desde acá."),
+  sending: t("Enviando…"),
+  sendingStatus: t("Enviando mensaje…"),
+  tooMany: t("Llegaron muchos mensajes seguidos y el servicio frenó el envío. Mandámelo directo desde acá."),
+  badEmail: t("El servicio de envío no aceptó el correo. Revisalo y probá de nuevo, o mandámelo directo desde acá."),
+  offline: t("Parece que no tenés conexión. Tu mensaje sigue en el formulario: probá de nuevo cuando vuelva la red."),
+  timeout: t("El envío tardó demasiado. Tu mensaje sigue en el formulario: probá de nuevo o mandámelo directo desde acá."),
+  locale: lang === "en" ? "en-US" : "es-UY"
+};
+
+// ID del formulario de Formspree. Va acá y no en un secret a propósito: el
+// ID viaja en el `action` del <form>, o sea que es público desde que la
+// página se sirve. Guardarlo cifrado no protegería nada y obligaría a
+// configurarlo en GitHub y en Vercel por separado, con el riesgo de que
+// quede activo en un destino y en mailto: en el otro.
+//
+// VITE_FORMSPREE_ENDPOINT sigue funcionando como override — útil para
+// apuntar a otro formulario en pruebas sin tocar el código.
+const FORMSPREE_FORM_ID = "xdengrob";
+const formspreeEndpoint = (import.meta.env.VITE_FORMSPREE_ENDPOINT || FORMSPREE_FORM_ID).trim();
+const formAction = formspreeEndpoint
+  ? (formspreeEndpoint.startsWith("http")
+      ? formspreeEndpoint
+      : `https://formspree.io/f/${formspreeEndpoint.replace(/^\/?f\//, '')}`)
+  : "mailto:mrezk84@gmail.com";
+const formIsLive = Boolean(formspreeEndpoint);
+
+// Los servicios web (landings, tiendas, sistemas a medida) viven en su propio sitio.
+const servicesUrl = "https://marcosdev.mrezk84.workers.dev/";
+
+const name = "Marcos Rezk";
+const role = "Full Stack Developer";
+
+// Availability facts a hiring manager screens for in the first 10 seconds.
+// "Nivel" separates the 17 years in tech from the 4+ as a developer, so the
+// "17 años" in the proof strip can't be read as 17 years of full stack.
+const availability = [
+  { label: "Nivel", value: "Semi Senior · 4+ años desarrollando" },
+  { label: "Ubicación", value: "Uruguay · UTC−3, solapa con LATAM y EE.UU." },
+  { label: "Modalidad", value: "Remoto · Híbrido · Presencial" },
+  { label: "Respuesta", value: "Menos de 24 h hábiles" },
+  { label: "Inglés", value: "Lectura técnica fluida · conversación básica‑intermedia", wide: true }
+];
+
+// Prueba que va junto al titular: lo que un reclutador lee en cinco segundos.
+const proof = [
+  { value: "8→5", unit: "s", label: "Respuesta del 911 tras indexar SQL Server" },
+  { value: "−70", unit: "%", label: "Incidentes críticos en el 911 y SEMM" },
+  { value: "17", unit: "", label: "Años en tecnología" }
+];
+
+// Sección "En números": el resto de la evidencia, sin repetir la del hero.
+const stats = [
+  { value: "3", unit: "", label: "Meses de SIEV a producción, para 100 usuarios", note: "Fiscalía y Policía", icon: "sprint" },
+  { value: "13", unit: "", label: "Personas coordinadas en mesa de ayuda", note: "Proyecto ANCAP", icon: "team" },
+  { value: "−25", unit: "%", label: "Tiempos de resolución como supervisor", note: "Mesa de ayuda, 2018–2022", icon: "pulse" },
+  { value: "4", unit: "+", label: "Años desarrollando full stack", note: "SONDA Uruguay, desde 2022", icon: "code" }
+];
+
+const capabilities = [
+  {
+    icon: "server",
+    title: "Backend y APIs",
+    lead: "Que tengan que funcionar, no impresionar.",
+    body: "Servicios REST, SOAP y WebSocket sobre C# .NET 6/8 y ASP.NET Core. Integraciones con directorios corporativos, servicios de mapas y telefonía IP.",
+    stack: ["C# .NET 6/8", "ASP.NET Core", "Java", "Spring Boot", "WCF", "Node.js"]
+  },
+  {
+    icon: "database",
+    title: "Datos y rendimiento",
+    lead: "Donde suele estar el cuello de botella.",
+    body: "Diseño de esquemas, índices y procedimientos almacenados en T-SQL, con acceso a datos vía Dapper.",
+    stack: ["SQL Server", "T-SQL", "Dapper", "PostgreSQL", "MongoDB"]
+  },
+  {
+    icon: "code",
+    title: "Frontend de producto",
+    lead: "Interfaces que la gente usa ocho horas por día.",
+    body: "Aplicaciones React con TypeScript y Next.js, y clientes de escritorio pensados para uso intensivo: flujos densos en información, accesibles y rápidos bajo carga.",
+    stack: ["React", "TypeScript", "JavaScript", "Next.js", "Angular", "Material UI", "HTML / CSS", "XAML"]
+  },
+  {
+    icon: "team",
+    title: "Entrega y equipo",
+    lead: "Vengo del otro lado de la mesa de soporte.",
+    body: "Scrum, CI/CD con GitHub Actions, revisión de código y prácticas de seguridad OWASP. Nueve años gestionando proyectos técnicos antes de desarrollarlos.",
+    stack: ["Scrum", "GitHub Actions", "OWASP", "Git", "Docker", "Azure"]
+  }
+];
+
+const experience = [
+  {
+    title: "Desarrollador Full Stack",
+    org: "SONDA Uruguay",
+    period: "Mayo 2022 — Julio 2026",
+    current: false,
+    bullets: [
+      "Módulos frontend en React y TypeScript integrados con servicios backend en C# .NET, para el Ministerio del Interior, Fiscalía, emergencias 911, SEMM y denuncias en línea.",
+      "SIEV, extracción de videos para Fiscalía y Policía: en producción en 3 meses, con .NET y React, para 100 usuarios.",
+      "Indexación de SQL Server en el 911: el tiempo de respuesta pasó de 8 a 5 segundos.",
+      "Integraciones WCF, SOAP y REST con sistemas externos en el 911 y SEMM: un 70% menos de incidentes críticos.",
+      "GitHub Copilot, ChatGPT y Claude Code en refactor, análisis de errores y documentación: al menos un 30% más rápido en entregas e incidencias."
+    ]
+  },
+  {
+    title: "Supervisor de Mesa de Ayuda",
+    org: "Proyecto ANCAP a través de SONDA",
+    period: "2018 — 2022",
+    current: false,
+    bullets: [
+      "Lideré un equipo de 13 técnicos y reduje un 25% los tiempos de resolución.",
+      "Protocolos de escalamiento y capacitación que bajaron al menos un 30% la recurrencia de tickets críticos."
+    ]
+  },
+  {
+    title: "Coordinación y Gestión de Proyectos",
+    org: "SONDA Uruguay",
+    period: "2009 — 2018",
+    current: false,
+    bullets: [
+      "Proyectos de infraestructura tecnológica a nivel nacional para 3 clientes de los sectores público y privado."
+    ]
+  }
+];
+
+// Two cells that close the capabilities grid. The rest of the toolbox lives in
+// the tags of the four capabilities above, so the page says each thing once.
+const alsoUse = [
+  { group: "Integraciones", icon: "link", items: ["REST", "SOAP", "WebSocket", "ArcGIS", "LDAP", "Asterisk"] },
+  // Learning, not daily stack: kept apart so the section title stays true.
+  { group: "Sumando ahora", icon: "rocket", items: ["Go"], note: "En aprendizaje" }
+];
+---
+
+<Layout
+  lang={lang}
+  title={t("Marcos Rezk | Full Stack Developer — disponible para incorporarse ya")}
+  description={t("Full Stack Developer en Uruguay. React, TypeScript, C# .NET, ASP.NET Core, SQL Server, Java, Spring Boot y Angular. Más de cuatro años construyendo aplicaciones web de punta a punta en entornos de alta disponibilidad. Disponible para incorporarse de inmediato.")}
+>
+  <SkipLink lang={lang} />
+  <Header lang={lang} />
+  <ScrollToTop lang={lang} />
+
+  <main id="main-content">
+
+    <!-- ══════════════════════════════════════════════════════
+         HERO
+         Asymmetric 7/5 split. The left column carries the claim,
+         the right one carries the evidence card.
+         ══════════════════════════════════════════════════════ -->
+    <section id="inicio" aria-labelledby="inicio-titulo" class="relative overflow-hidden grain pt-32 pb-16 lg:pt-40 lg:pb-20">
+      <div class="blueprint absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <div
+        class="absolute -top-24 -right-32 w-[36rem] h-[36rem] rounded-full pointer-events-none opacity-40"
+        style="background: radial-gradient(circle, var(--c-pine-wash) 0%, transparent 66%);"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-6">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+
+          <!-- Claim -->
+          <div class="lg:col-span-7">
+            <!-- Static and pine: the only live dot on the first screen is the
+                 "Disponible" seal on the profile card. -->
+            <div class="rise mb-8" style="animation-delay: 40ms;">
+              <span class="label label-pine">{t("Disponible para incorporarme ya")}</span>
+            </div>
+
+            <h1 id="inicio-titulo" class="display-xl text-[clamp(2rem,4.2vw,3.75rem)] mb-7">
+              <span class="rise block" style="animation-delay: 120ms;">Full Stack .NET + React</span>{" "}
+              <span class="rise block text-pine" style="animation-delay: 200ms;">{t("Sistemas del 911 y la Fiscalía, en producción.")}</span>
+            </h1>
+
+            <p class="rise measure text-lg sm:text-xl text-ink-soft leading-relaxed mb-8" style="animation-delay: 280ms;">
+              <Fragment set:html={rich(t("Hola, soy **Marcos**, desde Uruguay. Construyo software que aguanta producción, de punta a punta: la interfaz en **React** y **TypeScript**, la API en **C# .NET**, y la base de datos que hay debajo. Mi stack suma **Java**, **Spring Boot** y **Angular**, y estoy sumando **Go**. Vengo de sistemas donde no había margen para el error, y esa costumbre se me quedó."))} />
+            </p>
+
+            <dl class="rise grid grid-cols-3 gap-x-4 sm:gap-x-8 border-t border-line pt-6 mb-8" style="animation-delay: 320ms;">
+              {proof.map((item) => (
+                <div>
+                  <dt class="sr-only">{t(item.label)}</dt>
+                  <dd class="font-display text-3xl sm:text-4xl font-bold text-pine leading-none tracking-tight" aria-hidden="true">{item.value}<span class="text-xl sm:text-2xl ml-0.5">{item.unit}</span></dd>
+                  <dd class="label mt-2" aria-hidden="true">{t(item.label)}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div class="rise flex flex-col sm:flex-row gap-3" style="animation-delay: 360ms;">
+              <a href="#contacto" class="btn btn-signal">
+                <Icon name="mail" class="w-[18px] h-[18px]" strokeWidth={2} />
+                {t("Hablemos del puesto")}
+              </a>
+              <a
+                href={`${basePath}/Marcos_Rezk_CV.pdf`}
+                download
+                class="btn btn-outline"
+              >
+                <Icon name="download" class="w-[18px] h-[18px]" strokeWidth={2} />
+                {t("Descargar CV")}
+              </a>
+            </div>
+          </div>
+
+          <!-- Evidence card -->
+          <div class="lg:col-span-5 rise" style="animation-delay: 320ms;">
+            <div class="card ticked relative">
+              <div class="flex items-center justify-between px-5 py-3 border-b border-line">
+                <span class="label label-pine">{t("Perfil")}</span>
+                <span class="label">UY · UTC−3</span>
+              </div>
+
+              <div class="p-5">
+                <!-- Foto carnet: el original mide 288x288, así que se muestra
+                     chica (128 a 176 px) para que no se vea blanda en
+                     pantallas de alta densidad. Sin AVIF a propósito: a este
+                     tamaño pesa más que el WebP y el navegador lo elegiría
+                     primero. -->
+                <div class="flex items-start gap-5 mb-5">
+                  <Picture
+                    src={perfil}
+                    alt={t("Retrato de Marcos Rezk")}
+                    formats={["webp"]}
+                    fallbackFormat="jpg"
+                    widths={[176, 288]}
+                    sizes="(min-width: 1024px) 176px, 128px"
+                    quality={82}
+                    loading="eager"
+                    fetchpriority="high"
+                    class="w-32 lg:w-44 shrink-0 aspect-square object-cover border border-line"
+                  />
+
+                  <div class="min-w-0 pt-1">
+                    <p class="font-display text-2xl font-bold text-ink leading-tight text-balance">{name}</p>
+                    <p class="text-sm text-ink-soft mb-4">{role}<span class="block">{t("Semi Senior")}</span></p>
+                    <!-- Sello de estado: el bermellón queda para lo vivo. -->
+                    <span class="inline-flex items-center gap-2 border border-signal px-2.5 py-1.5">
+                      <span class="pulse-dot"></span>
+                      <span class="label label-signal">{t("Disponible")}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Datos de filtro: las preguntas del reclutador, respondidas en la tarjeta. -->
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
+                  {availability.map((item) => (
+                    <div class={item.wide ? "col-span-2" : ""}>
+                      <dt class="label mb-1">{t(item.label)}</dt>
+                      <dd class="text-sm font-medium text-ink">{t(item.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <TechCarousel lang={lang} />
+
+    <!-- ══════════════════════════════════════════════════════
+         01 — NUMBERS
+         ══════════════════════════════════════════════════════ -->
+    <section id="numeros" aria-label={t("En números")} class="relative py-20 sm:py-24 bg-sunk border-y border-line grain">
+      <div class="relative z-10 max-w-6xl mx-auto px-6">
+        <div class="eyebrow mb-12 reveal">
+          <span class="label label-pine">{t("01 / En números")}</span>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line">
+          {stats.map((stat, index) => (
+            <div class="bento bg-paper p-6 sm:p-7 reveal" data-reveal-delay={index * 70}>
+              <Icon name={stat.icon} class="bento__ghost" strokeWidth={1.1} />
+              <p class="relative font-display text-5xl sm:text-6xl font-bold text-pine leading-none mb-4 tracking-tight">
+                {stat.value}<span class:list={["text-3xl sm:text-4xl", stat.unit === "+" ? "align-top" : "ml-1"]}>{stat.unit}</span>
+              </p>
+              <p class="relative text-sm font-medium text-ink leading-snug mb-1.5">{t(stat.label)}</p>
+              <p class="relative label">{t(stat.note)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         02 — EXPERIENCE
+         ══════════════════════════════════════════════════════ -->
+    <section id="experiencia" aria-labelledby="experiencia-titulo" class="py-20 sm:py-24 scroll-mt-20">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="eyebrow mb-10 reveal">
+          <span class="label label-pine">{t("02 / Trayectoria")}</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+          <div class="lg:col-span-4">
+            <h2 id="experiencia-titulo" class="display-xl text-[clamp(2rem,4.5vw,3rem)] mb-5 reveal">
+              {t("Diecisiete años cerca de los mismos problemas.")}
+            </h2>
+            <p class="text-ink-soft leading-relaxed reveal" data-reveal-delay="100">
+              {t("Empecé del lado del soporte, apagando incendios ajenos. Hoy construyo los sistemas. Es un camino poco común, y creo que por eso siempre pienso primero en quién va a estar usando esto a las tres de la mañana.")}
+            </p>
+          </div>
+
+          <div class="lg:col-span-8">
+            <div class="timeline">
+              {experience.map((job, index) => (
+                <div
+                  class:list={["timeline-node relative pb-10 last:pb-0 reveal", job.current && "timeline-node--current"]}
+                  data-reveal-delay={index * 90}
+                >
+                  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
+                    <span class="label">{t(job.period)}</span>
+                    {job.current && (
+                      <span class="label label-signal border border-signal px-2 py-0.5">{t("Actual")}</span>
+                    )}
+                  </div>
+                  <h3 class="font-display text-2xl font-bold text-ink leading-tight">{t(job.title)}</h3>
+                  <p class="text-sm font-medium text-pine mb-4">{t(job.org)}</p>
+                  <ul class="space-y-2">
+                    {job.bullets.map((bullet) => (
+                      <li class="flex items-start gap-2.5 text-sm text-ink-soft leading-relaxed">
+                        <span class="mt-2 w-1 h-1 shrink-0 bg-line-strong"></span>
+                        <span>{t(bullet)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — Projects -->
+    <ProjectsSection lang={lang} />
+
+    <!-- ══════════════════════════════════════════════════════
+         04 — CAPABILITIES AND STACK
+         ══════════════════════════════════════════════════════ -->
+    <section id="capacidades" aria-labelledby="capacidades-titulo" class="py-20 sm:py-24 border-t border-line scroll-mt-20">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="eyebrow mb-10 reveal">
+          <span class="label label-pine">{t("04 / Capacidades y stack")}</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 mb-16">
+          <h2 id="capacidades-titulo" class="lg:col-span-7 display-xl text-[clamp(2rem,4.5vw,3.25rem)] reveal">
+            {t("Cuatro cosas que sé hacer bien.")}
+          </h2>
+          <p class="lg:col-span-5 text-ink-soft leading-relaxed self-end reveal" data-reveal-delay="100">
+            {t("Me acostumbré a que un error no espere al martes siguiente. Eso me cambió la forma de escribir código, de probarlo y de decidir cuándo algo está terminado. La industria importa menos de lo que parece: esa exigencia la llevo puesta.")}
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-px bg-line border border-line">
+          {capabilities.map((cap, index) => (
+            <article class="group bento bg-paper p-7 sm:p-9 reveal" data-reveal-delay={index * 80}>
+              <Icon name={cap.icon} class="bento__ghost" strokeWidth={1.1} />
+
+              <div class="relative flex items-start gap-4 mb-5">
+                <span class="shrink-0 w-11 h-11 flex items-center justify-center border border-line text-pine transition-colors duration-300 group-hover:bg-pine group-hover:text-on-pine group-hover:border-pine">
+                  <Icon name={cap.icon} class="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 class="font-display text-xl font-bold text-ink leading-tight">{t(cap.title)}</h3>
+                  <p class="text-sm text-pine font-medium">{t(cap.lead)}</p>
+                </div>
+              </div>
+
+              <p class="relative text-sm text-ink-soft leading-relaxed mb-6">{t(cap.body)}</p>
+
+              <ul class="relative flex flex-wrap gap-1.5">
+                {cap.stack.map((tech) => (
+                  <li class="label px-2.5 py-1 bg-sunk border border-line">{tech}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+
+          {alsoUse.map((cell, index) => (
+            <div class="bg-paper p-7 sm:p-9 reveal" data-reveal-delay={(capabilities.length + index) * 80}>
+              <div class="flex items-center gap-3 mb-5 pb-4 border-b border-line">
+                <Icon name={cell.icon} class="w-[18px] h-[18px] text-pine" />
+                <h3 class="label label-pine">{t(cell.group)}</h3>
+                {cell.note && <span class="label ml-auto">{t(cell.note)}</span>}
+              </div>
+              <ul class="flex flex-wrap gap-1.5">
+                {cell.items.map((item) => (
+                  <li class="label px-2.5 py-1 bg-sunk border border-line">{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 — Credentials -->
+    <CredentialsSection lang={lang} />
+
+    <!-- ══════════════════════════════════════════════════════
+         06 — CONTACT
+         ══════════════════════════════════════════════════════ -->
+    <section id="contacto" aria-labelledby="contacto-titulo" class="relative py-20 sm:py-28 border-t border-line grain scroll-mt-20 overflow-hidden">
+
+      <div class="relative z-10 max-w-6xl mx-auto px-6">
+        <div class="eyebrow mb-10 reveal">
+          <span class="label label-pine">{t("06 / Contacto")}</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 mb-14">
+          <h2 id="contacto-titulo" class="lg:col-span-7 display-xl text-[clamp(2.25rem,5.5vw,4rem)] reveal">
+            {t("Si llegaste hasta acá, hablemos.")}
+          </h2>
+          <p class="lg:col-span-5 text-lg text-ink-soft leading-relaxed self-end reveal" data-reveal-delay="100">
+            {t("Contame del puesto: rol, equipo y modalidad. Si no soy la persona indicada, te lo digo de entrada.")} {t("¿Buscás una web o una app para tu negocio? Eso lo atiendo en")} <a href={servicesUrl} target="_blank" rel="noopener noreferrer" class="link-draw font-medium">marcosdev</a>.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-px bg-line border border-line">
+
+          <!-- Direct channels -->
+          <div class="lg:col-span-5 bg-paper p-7 sm:p-9 reveal">
+            <p class="label mb-6">{t("Canales directos")}</p>
+
+            <div class="space-y-px bg-line border border-line mb-8">
+              <a
+                href={`${basePath}/Marcos_Rezk_CV.pdf`}
+                download
+                class="group flex items-center gap-4 p-4 bg-surface hover:bg-sunk transition-colors"
+              >
+                <span class="shrink-0 w-10 h-10 flex items-center justify-center border border-line text-pine">
+                  <Icon name="download" class="w-5 h-5" />
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-semibold text-ink">{t("CV en PDF")}</span>
+                  <span class="block label label-file">Marcos_Rezk_CV.pdf · {t("1 página")}</span>
+                </span>
+                <Icon name="arrow-right" class="w-4 h-4 text-ink-faint transition-transform group-hover:translate-x-1" strokeWidth={2} />
+              </a>
+
+              <a
+                id="contact-whatsapp"
+                href={`https://wa.me/59899845879?text=${waJobText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-center gap-4 p-4 bg-surface hover:bg-sunk transition-colors"
+              >
+                <span class="shrink-0 w-10 h-10 flex items-center justify-center border border-line text-pine">
+                  <Icon name="whatsapp" class="w-5 h-5" />
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-semibold text-ink">WhatsApp</span>
+                  <span class="block label">+598 99 845 879</span>
+                </span>
+                <Icon name="arrow-right" class="w-4 h-4 text-ink-faint transition-transform group-hover:translate-x-1" strokeWidth={2} />
+              </a>
+
+              <a
+                href="mailto:mrezk84@gmail.com"
+                class="group flex items-center gap-4 p-4 bg-surface hover:bg-sunk transition-colors"
+              >
+                <span class="shrink-0 w-10 h-10 flex items-center justify-center border border-line text-pine">
+                  <Icon name="mail" class="w-5 h-5" />
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-semibold text-ink">Email</span>
+                  <span class="block label label-file truncate">mrezk84@gmail.com</span>
+                </span>
+                <Icon name="arrow-right" class="w-4 h-4 text-ink-faint transition-transform group-hover:translate-x-1" strokeWidth={2} />
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/marcos-rezk"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-center gap-4 p-4 bg-surface hover:bg-sunk transition-colors"
+              >
+                <span class="shrink-0 w-10 h-10 flex items-center justify-center border border-line text-pine">
+                  <Icon name="linkedin" class="w-5 h-5" />
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-semibold text-ink">LinkedIn</span>
+                  <span class="block label label-file">/in/marcos-rezk</span>
+                </span>
+                <Icon name="arrow-right" class="w-4 h-4 text-ink-faint transition-transform group-hover:translate-x-1" strokeWidth={2} />
+              </a>
+            </div>
+
+            <!-- English is answered in the hero and in Idiomas; repeating it a
+                 third time here gave it more weight than the rest. -->
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-7">
+              {availability.filter((item) => item.label !== "Inglés").map((item) => (
+                <div>
+                  <dt class="label mb-1.5">{t(item.label)}</dt>
+                  <dd class="text-sm font-medium text-ink">{t(item.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <!-- Form -->
+          <div class="lg:col-span-7 bg-paper p-7 sm:p-9 reveal" data-reveal-delay="100">
+            <p class="label mb-6">{t("Escribime")}</p>
+
+            <form action={formAction} method="POST" class="space-y-5" novalidate data-live={String(formIsLive)}>
+              <!-- El asunto lleva el nombre de quien escribe (lo completa el script). -->
+              <input type="hidden" name="_subject" value="Portfolio · Puesto" />
+
+              <div>
+                <label for="name" class="label block mb-2">{t("Nombre completo")}</label>
+                <input type="text" id="name" name="name" required class="field" placeholder={t("Tu nombre")} autocomplete="name" aria-describedby="name-tip" />
+                <p id="name-tip" class="field-tip">{t("Ingresá tu nombre (mínimo 2 letras).")}</p>
+              </div>
+
+              <div>
+                <label for="email" class="label block mb-2">{t("Correo electrónico")}</label>
+                <input type="email" id="email" name="email" required class="field" placeholder="tu@empresa.com" autocomplete="email" aria-describedby="email-tip" />
+                <p id="email-tip" class="field-tip">{t("Ingresá un correo válido, por ejemplo nombre@empresa.com.")}</p>
+              </div>
+
+              <div>
+                <label for="message" class="label block mb-2">{t("Mensaje")}</label>
+                <textarea id="message" name="message" rows="6" required aria-describedby="message-tip" class="field resize-y" placeholder={t("Rol, equipo, stack, modalidad… lo que tengas.")}></textarea>
+                <p id="message-tip" class="field-tip">{t("Escribí un mensaje de entre 10 y 5.000 caracteres.")}</p>
+                <p id="message-count" class="mt-1.5 text-xs text-ink-faint" hidden></p>
+              </div>
+
+              <!-- Honeypot: bots fill it, humans never see it. -->
+              <div class="absolute w-px h-px -m-px overflow-hidden" aria-hidden="true">
+                <label for="company-website">{t("No completar")}</label>
+                <input type="text" id="company-website" name="_gotcha" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <button type="submit" id="submit-contact" class="btn btn-signal w-full">
+                <Icon name="send" class="w-[18px] h-[18px]" strokeWidth={2} />
+                <span>{t("Enviar mensaje")}</span>
+              </button>
+
+              <p class="text-xs text-ink-faint leading-relaxed">
+                {t("Tus datos se usan únicamente para responderte. Sin listas, sin reenvíos.")}{" "}
+                <a href="#privacidad" class="link-draw font-medium">{t("Cómo se tratan")}</a>.
+              </p>
+              <p id="form-status" class="sr-only" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         FOOTER
+         ══════════════════════════════════════════════════════ -->
+  </main>
+
+    <footer class="border-t border-line bg-surface">
+      <div class="max-w-6xl mx-auto px-6 py-14">
+        <div class="grid sm:grid-cols-2 gap-8 items-end">
+          <div>
+            <p class="font-display text-3xl font-bold text-ink leading-tight mb-2">
+              {t("Si el perfil encaja, escribime.")}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-7">
+              <a href="#contacto" class="link-draw tap-y text-sm font-semibold">{t("Hablemos del puesto →")}</a>
+              <a href={`${basePath}/Marcos_Rezk_CV.pdf`} download class="link-draw tap-y text-sm font-semibold">{t("Descargar CV (PDF)")}</a>
+              <a href={servicesUrl} target="_blank" rel="noopener noreferrer" class="link-draw tap-y text-sm font-semibold">{t("¿Necesitás una web o una app? marcosdev ↗")}</a>
+            </div>
+          </div>
+
+          <div class="sm:text-right">
+            <div class="flex sm:justify-end items-center gap-2 mb-4">
+              <a
+                href="https://www.linkedin.com/in/marcos-rezk"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("LinkedIn de Marcos Rezk")}
+                class="w-11 h-11 flex items-center justify-center border border-line text-ink-soft hover:text-on-pine hover:bg-pine hover:border-pine transition-colors"
+              >
+                <Icon name="linkedin" class="w-[18px] h-[18px]" />
+              </a>
+              <a
+                href="https://github.com/mrezk84"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("GitHub de Marcos Rezk")}
+                class="w-11 h-11 flex items-center justify-center border border-line text-ink-soft hover:text-on-pine hover:bg-pine hover:border-pine transition-colors"
+              >
+                <Icon name="github" class="w-[18px] h-[18px]" />
+              </a>
+              <a
+                href="mailto:mrezk84@gmail.com"
+                aria-label={t("Enviar un correo a Marcos Rezk")}
+                class="w-11 h-11 flex items-center justify-center border border-line text-ink-soft hover:text-on-pine hover:bg-pine hover:border-pine transition-colors"
+              >
+                <Icon name="mail" class="w-[18px] h-[18px]" />
+              </a>
+            </div>
+            <p class="label">
+              © {new Date().getFullYear()} {name} · {t("Uruguay")}
+            </p>
+          </div>
+        </div>
+
+        <details id="privacidad" class="mt-10 pt-6 border-t border-line">
+          <summary class="label cursor-pointer w-fit tap-y">{t("Privacidad de las consultas")}</summary>
+          <ul class="mt-4 space-y-2 text-sm text-ink-soft leading-relaxed measure">
+            <li><strong class="text-ink font-semibold">{t("Qué recibo:")}</strong> {t("tu nombre, tu correo y tu mensaje.")}</li>
+            <li><strong class="text-ink font-semibold">{t("Para qué:")}</strong> {t("para responderte. Sin listas ni reenvíos.")}</li>
+            <li><strong class="text-ink font-semibold">{t("Quién lo procesa:")}</strong> {t("el formulario lo recibe Formspree, un servicio de formularios, y me llega por correo.")}</li>
+            <li><strong class="text-ink font-semibold">{t("Borrarlo:")}</strong> {t("si querés que elimine tu consulta, escribime a")} <span class="label-file label">mrezk84@gmail.com</span>.</li>
+          </ul>
+        </details>
+      </div>
+    </footer>
+
+  <!-- Success / error dialog. Native <dialog> opened with showModal(): the
+       browser traps focus, makes the page behind it inert and handles Esc. -->
+  <dialog
+    id="contact-modal"
+    class="modal"
+    aria-labelledby="modal-title"
+    aria-describedby="modal-description"
+  >
+    <div class="modal__panel w-full max-w-md bg-surface border border-line" style="box-shadow: var(--shadow-lg);">
+      <div class="flex items-center justify-between px-6 py-3 border-b border-line">
+        <span id="modal-eyebrow" class="label label-pine">{t("Enviado")}</span>
+        <button id="modal-close-x" type="button" class="w-11 h-11 -my-2 -mr-3 flex items-center justify-center text-ink-faint hover:text-ink transition-colors" aria-label={t("Cerrar")}>
+          <Icon name="close" class="w-5 h-5" strokeWidth={2} />
+        </button>
+      </div>
+
+      <div class="p-8">
+        <div id="modal-icon" class="w-12 h-12 flex items-center justify-center border border-pine text-pine mb-6">
+          <span data-icon="success"><Icon name="check" class="w-6 h-6" strokeWidth={2.5} /></span>
+          <span data-icon="error" hidden><Icon name="alert" class="w-6 h-6" strokeWidth={2} /></span>
+        </div>
+
+        <h3 id="modal-title" class="font-display text-2xl font-bold text-ink mb-3">{t("Mensaje enviado")}</h3>
+        <p id="modal-description" class="text-sm text-ink-soft leading-relaxed mb-7">
+          {t("Gracias por escribir. Recibí tu mensaje y te respondo en menos de 24 horas hábiles.")}
+        </p>
+
+        <!-- When sending fails the visitor still has a way to reach me
+             right here, with what they wrote, instead of only "Cerrar". -->
+        <div id="modal-error-actions" class="grid gap-3 mb-3" hidden>
+          <a id="modal-whatsapp" href="https://wa.me/59899845879" target="_blank" rel="noopener noreferrer" class="btn btn-signal w-full">
+            <Icon name="whatsapp" class="w-[18px] h-[18px]" />
+            {t("Enviarlo por WhatsApp")}
+          </a>
+          <button id="modal-copy-email" type="button" class="btn btn-outline w-full">
+            <Icon name="copy" class="w-[18px] h-[18px]" strokeWidth={2} />
+            <span>{t("Copiar")} mrezk84@gmail.com</span>
+          </button>
+        </div>
+
+        <button id="modal-close-btn" type="button" class="btn btn-pine w-full">{t("Cerrar")}</button>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<script type="application/json" id="i18n-ui" set:html={JSON.stringify(ui)} />
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contacto form');
+  const nameInput = document.getElementById('name') as HTMLInputElement | null;
+  const emailInput = document.getElementById('email') as HTMLInputElement | null;
+  const messageInput = document.getElementById('message') as HTMLTextAreaElement | null;
+  const submitBtn = document.getElementById('submit-contact') as HTMLButtonElement | null;
+
+  const modal = document.getElementById('contact-modal') as HTMLDialogElement | null;
+  const modalIcon = document.getElementById('modal-icon');
+  const modalEyebrow = document.getElementById('modal-eyebrow');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDescription = document.getElementById('modal-description');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalCloseX = document.getElementById('modal-close-x');
+  const modalErrorActions = document.getElementById('modal-error-actions');
+  const modalWhatsapp = document.getElementById('modal-whatsapp') as HTMLAnchorElement | null;
+  const modalCopyEmail = document.getElementById('modal-copy-email');
+  const formStatus = document.getElementById('form-status');
+  const contactEmail = 'mrezk84@gmail.com';
+  const ui = JSON.parse(document.getElementById('i18n-ui')?.textContent ?? '{}') as Record<string, string>;
+  const fill = (text: string, values: Record<string, string | number>) =>
+    text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
+
+  const MESSAGE_MAX = 5000;
+
+  /**
+   * Trims and drops control characters, nothing else. It used to strip `<>`,
+   * `javascript:` and `on…=` and cut at 5000, which rewrote what people typed
+   * ("C# <-> SQL", "condition=true" became "ctrue") without telling them. The
+   * site never renders this text as HTML, and the service that receives it
+   * escapes it, so the message goes out as written. Length is validated, not
+   * truncated.
+   */
+  function sanitize(value: string): string {
+    return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+  }
+
+  const validators = {
+    name: (v: string) => {
+      const s = sanitize(v);
+      // Names come with titles, teams and roles ("Ana (RR.HH.)", "Talent
+      // Team 2"): accept them, as long as there are at least two letters.
+      return (
+        s.length <= 100 &&
+        /^[\p{L}\p{N}\s'’.,&()\/-]+$/u.test(s) &&
+        (s.match(/\p{L}/gu)?.length ?? 0) >= 2
+      );
+    },
+    email: (v: string) => {
+      const s = sanitize(v);
+      return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+    },
+    message: (v: string) => {
+      const s = sanitize(v);
+      return s.length >= 10 && s.length <= MESSAGE_MAX;
+    }
+  };
+
+  // Throttle: at most `maxAttempts` sends per rolling cooldown window. The
+  // timestamps list is what makes this actually roll — the previous version
+  // captured a single start time in a const, so the window never moved.
+  const maxAttempts = 3;
+  const cooldownPeriod = 60_000;
+  let attemptTimestamps: number[] = [];
+
+  function withinRateLimit(): boolean {
+    const now = Date.now();
+    attemptTimestamps = attemptTimestamps.filter((t) => now - t < cooldownPeriod);
+    return attemptTimestamps.length < maxAttempts;
+  }
+
+  function setFieldState(
+    input: HTMLInputElement | HTMLTextAreaElement,
+    isValid: boolean,
+    isDirty: boolean
+  ) {
+    const tip = document.getElementById(`${input.id}-tip`);
+    input.classList.remove('is-valid', 'is-invalid');
+    input.removeAttribute('aria-invalid');
+    tip?.classList.remove('show');
+
+    if (!isDirty) return;
+
+    if (isValid) {
+      input.classList.add('is-valid');
+    } else {
+      input.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+      tip?.classList.add('show');
+    }
+  }
+
+  ([
+    [nameInput, validators.name],
+    [emailInput, validators.email],
+    [messageInput, validators.message]
+  ] as const).forEach(([input, validate]) => {
+    input?.addEventListener('input', () => {
+      setFieldState(input, validate(input.value), input.value.length > 0);
+    });
+  });
+
+  // Counter only near the limit, so it never nags during a normal message.
+  const messageCount = document.getElementById('message-count');
+  messageInput?.addEventListener('input', () => {
+    if (!messageCount || !messageInput) return;
+    const length = sanitize(messageInput.value).length;
+    const near = length >= MESSAGE_MAX - 500;
+    messageCount.hidden = !near;
+    messageCount.textContent = fill(ui.count, { n: length.toLocaleString(ui.locale), max: MESSAGE_MAX.toLocaleString(ui.locale) });
+  });
+
+  const inquiry = {
+    subject: 'Portfolio · Puesto',
+    whatsapp: ui.waJob,
+    intro: ui.intro,
+    success: ui.success
+  };
+  const subjectInput = form?.querySelector<HTMLInputElement>('input[name="_subject"]');
+
+  // The privacy note lives in a <details>; open it when someone links to it.
+  const privacy = document.getElementById('privacidad') as HTMLDetailsElement | null;
+  const openPrivacy = () => {
+    if (privacy && window.location.hash === '#privacidad') privacy.open = true;
+  };
+  window.addEventListener('hashchange', openPrivacy);
+  openPrivacy();
+
+  let lastFocused: HTMLElement | null = null;
+
+  function openModal(isSuccess: boolean, message?: string) {
+    if (!modal) return;
+    // The submit button is disabled while sending, which drops focus to <body>;
+    // in that case send focus back to the button once the dialog closes.
+    const active = document.activeElement as HTMLElement | null;
+    lastFocused = active && active !== document.body ? active : submitBtn;
+
+    if (modalIcon) {
+      modalIcon.querySelector<HTMLElement>('[data-icon="success"]')!.hidden = !isSuccess;
+      modalIcon.querySelector<HTMLElement>('[data-icon="error"]')!.hidden = isSuccess;
+      modalIcon.classList.toggle('border-pine', isSuccess);
+      modalIcon.classList.toggle('text-pine', isSuccess);
+      modalIcon.classList.toggle('border-signal', !isSuccess);
+      modalIcon.classList.toggle('text-signal', !isSuccess);
+    }
+    if (modalEyebrow) {
+      modalEyebrow.textContent = isSuccess ? ui.sent : ui.error;
+      modalEyebrow.classList.toggle('label-pine', isSuccess);
+      modalEyebrow.classList.toggle('label-signal', !isSuccess);
+    }
+    if (modalTitle) modalTitle.textContent = isSuccess ? ui.sentTitle : ui.failTitle;
+    if (modalDescription) {
+      modalDescription.textContent =
+        message ??
+        (isSuccess
+          ? inquiry.success
+          : ui.failBody);
+    }
+
+    if (modalErrorActions) modalErrorActions.hidden = isSuccess;
+    modalCloseBtn?.classList.toggle('btn-pine', isSuccess);
+    modalCloseBtn?.classList.toggle('btn-ghost', !isSuccess);
+    if (!isSuccess && modalWhatsapp) {
+      // Carry over what they wrote, so the fallback costs them nothing.
+      const who = nameInput?.value.trim();
+      const body = messageInput?.value.trim();
+      const text = [who ? fill(ui.helloNamed, { who }) : ui.hello, inquiry.intro, body].filter(Boolean).join(' ').slice(0, 1500);
+      modalWhatsapp.href = `https://wa.me/59899845879?text=${encodeURIComponent(text)}`;
+    }
+
+    const copyLabel = modalCopyEmail?.querySelector('span');
+    if (copyLabel) copyLabel.textContent = `${ui.copy} ${contactEmail}`;
+    if (formStatus) formStatus.textContent = '';
+
+    if (!modal.open) modal.showModal();
+    document.body.style.overflow = 'hidden';
+    // On failure, start on the way to still get the message through.
+    (isSuccess ? modalCloseBtn : modalWhatsapp)?.focus();
+    // Next frame, so the entry transition runs from the closed styles.
+    requestAnimationFrame(() => modal.classList.add('show'));
+  }
+
+  function closeModal() {
+    if (!modal?.open) return;
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+    const finish = () => {
+      if (!modal.classList.contains('show')) modal.close();
+      lastFocused?.focus();
+    };
+    // Wait for the fade; the timeout covers reduced motion and missed events.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(finish, reduced ? 0 : 360);
+  }
+
+  modalCopyEmail?.addEventListener('click', async () => {
+    const label = modalCopyEmail.querySelector('span');
+    try {
+      await navigator.clipboard.writeText(contactEmail);
+      if (label) label.textContent = ui.copied;
+    } catch {
+      // Clipboard blocked (insecure context, permissions): open the mail app.
+      window.location.href = `mailto:${contactEmail}`;
+    }
+  });
+
+  modalCloseBtn?.addEventListener('click', closeModal);
+  modalCloseX?.addEventListener('click', closeModal);
+  // The dialog box fills the viewport, so a click on it (not the panel) is a
+  // click on the backdrop.
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+  // Esc: run the same animated close instead of the browser's instant one.
+  modal?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeModal();
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    if (!form || !nameInput || !emailInput || !messageInput || !submitBtn) return;
+
+    const isNameValid = validators.name(nameInput.value);
+    const isEmailValid = validators.email(emailInput.value);
+    const isMessageValid = validators.message(messageInput.value);
+
+    setFieldState(nameInput, isNameValid, true);
+    setFieldState(emailInput, isEmailValid, true);
+    setFieldState(messageInput, isMessageValid, true);
+
+    if (!isNameValid || !isEmailValid || !isMessageValid) {
+      event.preventDefault();
+      (!isNameValid ? nameInput : !isEmailValid ? emailInput : messageInput).focus();
+      return;
+    }
+
+    // Without a Formspree endpoint the action is a mailto: — let the browser
+    // hand off to the mail client instead of trying to fetch() it.
+    if (form.dataset.live !== 'true') return;
+
+    event.preventDefault();
+
+    if (!withinRateLimit()) {
+      openModal(false, ui.rate);
+      return;
+    }
+    attemptTimestamps.push(Date.now());
+
+    nameInput.value = sanitize(nameInput.value);
+    emailInput.value = sanitize(emailInput.value);
+    messageInput.value = sanitize(messageInput.value);
+    // The subject carries the type and who wrote, so the inbox sorts itself.
+    if (subjectInput) subjectInput.value = `${inquiry.subject} · ${nameInput.value}`;
+
+    const originalBtnHTML = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.style.cursor = 'progress';
+    submitBtn.innerHTML =
+      '<svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/>' +
+      '<path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+      '</svg><span>' + ui.sending + '</span>';
+    if (formStatus) formStatus.textContent = ui.sendingStatus;
+
+    // A stalled connection would otherwise leave the button spinning forever.
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+
+      if (response.ok) {
+        openModal(true);
+        form.reset();
+        [nameInput, emailInput, messageInput].forEach((input) => setFieldState(input, false, false));
+        if (messageCount) messageCount.hidden = true;
+        // The attempt stays on the record deliberately: clearing it on success
+        // would let an automated sender loop forever, since every one of its
+        // posts succeeds. The window rolls off on its own after the cooldown.
+      } else {
+        // Formspree answers in English; the visitor gets a Spanish reason
+        // they can act on, never the raw service text.
+        let errorMsg: string | undefined;
+        if (response.status === 429) {
+          errorMsg = ui.tooMany;
+        } else {
+          try {
+            const data = await response.json();
+            const errors: { field?: string; code?: string }[] = Array.isArray(data?.errors) ? data.errors : [];
+            if (errors.some((e) => e.field === 'email' || e.code?.includes('EMAIL'))) {
+              errorMsg = ui.badEmail;
+            }
+          } catch {
+            /* non-JSON error body — fall back to the generic message */
+          }
+        }
+        openModal(false, errorMsg);
+      }
+    } catch (error) {
+      // Nothing was sent, so the attempt should not count against the limit.
+      attemptTimestamps.pop();
+      if (!navigator.onLine) {
+        openModal(false, ui.offline);
+      } else if (error instanceof DOMException && error.name === 'AbortError') {
+        openModal(false, ui.timeout);
+      } else {
+        openModal(false);
+      }
+    } finally {
+      window.clearTimeout(timeout);
+      submitBtn.disabled = false;
+      submitBtn.style.cursor = '';
+      submitBtn.innerHTML = originalBtnHTML;
+    }
+  });
+</script>
